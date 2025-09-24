@@ -1,15 +1,24 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface HeaderProps {
   onOpenSettings: () => void;
   onAddIncome: () => void;
   onAddExpense: () => void;
   onTransfer: () => void;
+  onNavigate: (section: string) => void;
 }
 
-export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTransfer }: HeaderProps) {
+export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTransfer, onNavigate }: HeaderProps) {
   const [balanceVisible, setBalanceVisible] = useState(true);
 
   const { data: summary } = useQuery({
@@ -45,13 +54,84 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
             <i className="fas fa-heart text-2xl pulse-gentle"></i>
             <h1 className="text-xl font-bold">Casal Finance</h1>
           </div>
-          <button 
-            className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors" 
-            onClick={onOpenSettings}
-            data-testid="button-settings"
-          >
-            <i className="fas fa-cog text-lg"></i>
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button 
+                className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors" 
+                data-testid="button-menu"
+              >
+                <i className="fas fa-bars text-lg"></i>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Menu Principal</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => onNavigate('dashboard')}>
+                <i className="fas fa-home mr-2"></i>
+                Dashboard
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('profile')}>
+                <i className="fas fa-heart mr-2"></i>
+                Perfil do Casal
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('quotes')}>
+                <i className="fas fa-quote-left mr-2"></i>
+                Frases de Amor
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('dreams')}>
+                <i className="fas fa-star mr-2"></i>
+                Pote dos Sonhos
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('challenges')}>
+                <i className="fas fa-trophy mr-2"></i>
+                Desafios do Casal
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => onNavigate('expenses')}>
+                <i className="fas fa-receipt mr-2"></i>
+                Gastos Compartilhados
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('health')}>
+                <i className="fas fa-heartbeat mr-2"></i>
+                Saúde Financeira
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('transactions')}>
+                <i className="fas fa-exchange-alt mr-2"></i>
+                Transações Recentes
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('overview')}>
+                <i className="fas fa-chart-line mr-2"></i>
+                Visão Mensal
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('goals')}>
+                <i className="fas fa-bullseye mr-2"></i>
+                Metas
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => onNavigate('notifications')}>
+                <i className="fas fa-bell mr-2"></i>
+                Notificações Românticas
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={onOpenSettings}>
+                <i className="fas fa-cog mr-2"></i>
+                Configurações
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         
         {/* Balance Display */}

@@ -18,47 +18,71 @@ export default function Dashboard() {
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [transactionType, setTransactionType] = useState<"income" | "expense" | "transfer">("expense");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState("coupleProfile");
 
   const openTransactionModal = (type: "income" | "expense" | "transfer") => {
     setTransactionType(type);
     setIsTransactionModalOpen(true);
   };
 
+  const handleNavigate = (section: string) => {
+    setCurrentSection(section);
+  };
+
+  const renderCurrentSection = () => {
+    switch (currentSection) {
+      case "coupleProfile":
+        return <CoupleProfile />;
+      case "loveQuotes":
+        return <LoveQuotes />;
+      case "dreamJar":
+        return <DreamJar />;
+      case "coupleChallenge":
+        return <CoupleChallenge />;
+      case "sharedExpenses":
+        return <SharedExpenses />;
+      case "financialHealth":
+        return <FinancialHealth />;
+      case "recentTransactions":
+        return <RecentTransactions />;
+      case "monthlyOverview":
+        return <MonthlyOverview />;
+      case "goals":
+        return <Goals />;
+      case "romanticNotifications":
+        return <RomanticNotifications />;
+      default:
+        return <CoupleProfile />;
+    }
+  };
+
   return (
     <div className="app-container max-w-md mx-auto bg-card min-h-screen shadow-2xl relative">
-      <Header 
+      <Header
         onOpenSettings={() => setIsSettingsOpen(true)}
         onAddIncome={() => openTransactionModal("income")}
         onAddExpense={() => openTransactionModal("expense")}
         onTransfer={() => openTransactionModal("transfer")}
+        onNavigate={handleNavigate}
       />
-      
+
       <main className="p-6 pb-24">
-        <CoupleProfile />
-        <LoveQuotes />
-        <DreamJar />
-        <CoupleChallenge />
-        <SharedExpenses />
-        <FinancialHealth />
-        <RecentTransactions />
-        <MonthlyOverview />
-        <Goals />
+        {renderCurrentSection()}
       </main>
-      
+
       <BottomNavigation />
-      
+
       <TransactionModal
         isOpen={isTransactionModalOpen}
         onClose={() => setIsTransactionModalOpen(false)}
         type={transactionType}
       />
-      
+
       <SettingsPanel
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
       />
-      
-      <RomanticNotifications />
+
     </div>
   );
 }
