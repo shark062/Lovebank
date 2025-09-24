@@ -1,0 +1,70 @@
+
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function CoupleProfile() {
+  const [coupleData, setCoupleData] = useState({
+    partner1: "Maria",
+    partner2: "João",
+    relationshipStart: "2020-02-14",
+    anniversary: "2022-06-15",
+    photo: "/couple-photo.jpg"
+  });
+
+  const calculateDaysTogether = () => {
+    const start = new Date(coupleData.relationshipStart);
+    const today = new Date();
+    const diffTime = Math.abs(today.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
+  const getNextAnniversary = () => {
+    const anniversary = new Date(coupleData.anniversary);
+    const currentYear = new Date().getFullYear();
+    anniversary.setFullYear(currentYear);
+    
+    if (anniversary < new Date()) {
+      anniversary.setFullYear(currentYear + 1);
+    }
+    
+    const diffTime = anniversary.getTime() - new Date().getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
+  return (
+    <Card className="mb-6 bg-gradient-to-r from-pink-50 to-purple-50 border-none shadow-lg">
+      <CardHeader className="text-center pb-2">
+        <div className="flex items-center justify-center space-x-2 mb-2">
+          <div className="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center">
+            <i className="fas fa-heart text-white text-xl"></i>
+          </div>
+        </div>
+        <CardTitle className="text-lg text-primary">
+          {coupleData.partner1} & {coupleData.partner2}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <div className="grid grid-cols-2 gap-4 text-center">
+          <div className="bg-white/50 rounded-lg p-3">
+            <div className="text-2xl font-bold text-primary">{calculateDaysTogether()}</div>
+            <div className="text-xs text-muted-foreground">Dias juntos</div>
+          </div>
+          <div className="bg-white/50 rounded-lg p-3">
+            <div className="text-2xl font-bold text-secondary">{getNextAnniversary()}</div>
+            <div className="text-xs text-muted-foreground">Dias para aniversário</div>
+          </div>
+        </div>
+        
+        <div className="mt-4 text-center">
+          <Button variant="outline" size="sm" className="text-xs">
+            <i className="fas fa-edit mr-2"></i>
+            Editar Perfil
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

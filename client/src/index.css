@@ -135,6 +135,79 @@ body {
   animation: pulse 2s infinite;
 }
 
+@keyframes heartbeat {
+  0%, 100% { 
+    transform: scale(1); 
+  }
+  14% { 
+    transform: scale(1.1); 
+  }
+  28% { 
+    transform: scale(1); 
+  }
+  42% { 
+    transform: scale(1.1); 
+  }
+  70% { 
+    transform: scale(1); 
+  }
+}
+
+.heartbeat {
+  animation: heartbeat 2s infinite;
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px); 
+  }
+  50% { 
+    transform: translateY(-5px); 
+  }
+}
+
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
+}
+
+.love-gradient {
+  background: linear-gradient(45deg, #ff6b6b, #feca57, #ff9ff3, #54a0ff);
+  background-size: 300% 300%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

@@ -64,6 +64,45 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
           </div>
         </div>
         
+        {/* Couple Settings */}
+        <div className="mb-8">
+          <h3 className="text-lg font-medium mb-4">Configurações do Casal</h3>
+          <div className="space-y-3">
+            <button 
+              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+              data-testid="button-couple-profile"
+            >
+              <div className="flex items-center space-x-3">
+                <i className="fas fa-heart text-primary"></i>
+                <span>Perfil do Casal</span>
+              </div>
+              <i className="fas fa-chevron-right text-muted-foreground"></i>
+            </button>
+            
+            <button 
+              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+              data-testid="button-shared-goals"
+            >
+              <div className="flex items-center space-x-3">
+                <i className="fas fa-bullseye text-primary"></i>
+                <span>Metas Compartilhadas</span>
+              </div>
+              <i className="fas fa-chevron-right text-muted-foreground"></i>
+            </button>
+            
+            <button 
+              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+              data-testid="button-expense-rules"
+            >
+              <div className="flex items-center space-x-3">
+                <i className="fas fa-handshake text-primary"></i>
+                <span>Regras de Gastos</span>
+              </div>
+              <i className="fas fa-chevron-right text-muted-foreground"></i>
+            </button>
+          </div>
+        </div>
+
         {/* Account Settings */}
         <div className="mb-8">
           <h3 className="text-lg font-medium mb-4">Conta</h3>
