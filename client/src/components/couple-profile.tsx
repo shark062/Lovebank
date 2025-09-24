@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import EditProfileModal from "./edit-profile-modal";
 
 export default function CoupleProfile() {
   const [coupleData, setCoupleData] = useState({
@@ -9,8 +10,17 @@ export default function CoupleProfile() {
     partner2: "João",
     relationshipStart: "2020-02-14",
     anniversary: "2022-06-15",
-    photo: "/couple-photo.jpg"
+    photo: "/couple-photo.jpg",
+    bio: "Um casal apaixonado construindo o futuro juntos! 💕"
   });
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const handleSaveProfile = (newData: any) => {
+    setCoupleData(prev => ({ ...prev, ...newData }));
+    // Aqui você pode adicionar lógica para salvar no backend
+    console.log("Perfil atualizado:", newData);
+  };
 
   const calculateDaysTogether = () => {
     const start = new Date(coupleData.relationshipStart);
@@ -58,12 +68,30 @@ export default function CoupleProfile() {
           </div>
         </div>
         
+        {coupleData.bio && (
+          <div className="mt-3 text-center">
+            <p className="text-xs text-muted-foreground italic">{coupleData.bio}</p>
+          </div>
+        )}
+        
         <div className="mt-4 text-center">
-          <Button variant="outline" size="sm" className="text-xs">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="text-xs"
+            onClick={() => setIsEditModalOpen(true)}
+          >
             <i className="fas fa-edit mr-2"></i>
             Editar Perfil
           </Button>
         </div>
+        
+        <EditProfileModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          currentProfile={coupleData}
+          onSave={handleSaveProfile}
+        />
       </CardContent>
     </Card>
   );

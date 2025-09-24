@@ -17,10 +17,18 @@ export default function LoveQuotes() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentQuote((prev) => (prev + 1) % quotes.length);
-    }, 10000);
+    }, 5000); // Reduzido para 5 segundos para transição mais dinâmica
 
     return () => clearInterval(interval);
   }, [quotes.length]);
+
+  const nextQuote = () => {
+    setCurrentQuote((prev) => (prev + 1) % quotes.length);
+  };
+
+  const prevQuote = () => {
+    setCurrentQuote((prev) => (prev - 1 + quotes.length) % quotes.length);
+  };
 
   return (
     <Card className="mb-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
@@ -33,15 +41,35 @@ export default function LoveQuotes() {
         <p className="text-sm text-rose-700 italic font-medium leading-relaxed">
           {quotes[currentQuote]}
         </p>
-        <div className="flex justify-center mt-3 space-x-1">
-          {quotes.map((_, index) => (
-            <div
-              key={index}
-              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                index === currentQuote ? 'bg-rose-500' : 'bg-rose-200'
-              }`}
-            />
-          ))}
+        <div className="flex justify-between items-center mt-3">
+          <button 
+            onClick={prevQuote}
+            className="p-1 hover:bg-rose-100 rounded-full transition-colors"
+            aria-label="Frase anterior"
+          >
+            <i className="fas fa-chevron-left text-rose-400 text-xs"></i>
+          </button>
+          
+          <div className="flex space-x-1">
+            {quotes.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentQuote(index)}
+                className={`w-2 h-2 rounded-full transition-colors duration-300 hover:scale-110 ${
+                  index === currentQuote ? 'bg-rose-500' : 'bg-rose-200'
+                }`}
+                aria-label={`Ir para frase ${index + 1}`}
+              />
+            ))}
+          </div>
+          
+          <button 
+            onClick={nextQuote}
+            className="p-1 hover:bg-rose-100 rounded-full transition-colors"
+            aria-label="Próxima frase"
+          >
+            <i className="fas fa-chevron-right text-rose-400 text-xs"></i>
+          </button>
         </div>
       </CardContent>
     </Card>

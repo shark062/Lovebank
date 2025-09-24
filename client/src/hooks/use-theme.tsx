@@ -39,6 +39,20 @@ export function ThemeProvider({
     if (theme !== "default") {
       root.classList.add(`theme-${theme}`);
     }
+    
+    // Apply CSS custom properties based on theme
+    const themeColors = {
+      default: { primary: '#ec4899', secondary: '#f472b6' },
+      purple: { primary: '#8b5cf6', secondary: '#a78bfa' },
+      green: { primary: '#10b981', secondary: '#34d399' },
+      blue: { primary: '#3b82f6', secondary: '#60a5fa' },
+      orange: { primary: '#f97316', secondary: '#fb923c' },
+      teal: { primary: '#14b8a6', secondary: '#5eead4' }
+    };
+    
+    const colors = themeColors[theme];
+    root.style.setProperty('--primary', colors.primary);
+    root.style.setProperty('--secondary', colors.secondary);
   }, [theme]);
 
   const value = {
