@@ -4,24 +4,24 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(352, 100%, 97%);
-  --foreground: hsl(215, 13%, 20%);
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222.2, 84%, 4.9%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(215, 13%, 20%);
+  --card-foreground: hsl(222.2, 84%, 4.9%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(215, 13%, 20%);
+  --popover-foreground: hsl(222.2, 84%, 4.9%);
   --primary: hsl(344, 79%, 59%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(347, 100%, 76%);
-  --secondary-foreground: hsl(344, 79%, 59%);
-  --muted: hsl(352, 100%, 95%);
-  --muted-foreground: hsl(215, 13%, 45%);
-  --accent: hsl(347, 100%, 86%);
-  --accent-foreground: hsl(344, 79%, 59%);
+  --secondary: hsl(210, 40%, 96%);
+  --secondary-foreground: hsl(222.2, 84%, 4.9%);
+  --muted: hsl(210, 40%, 96%);
+  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
+  --accent: hsl(210, 40%, 96%);
+  --accent-foreground: hsl(222.2, 84%, 4.9%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(352, 100%, 92%);
-  --input: hsl(352, 100%, 92%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
   --ring: hsl(344, 79%, 59%);
   --radius: 16px;
   --font-sans: "Inter", system-ui, sans-serif;
@@ -34,47 +34,47 @@
 
 .theme-purple {
   --primary: hsl(261, 83%, 58%);
-  --secondary: hsl(270, 100%, 85%);
-  --accent: hsl(270, 100%, 95%);
-  --muted: hsl(270, 100%, 98%);
-  --border: hsl(270, 100%, 92%);
-  --input: hsl(270, 100%, 92%);
+  --secondary: hsl(210, 40%, 96%);
+  --accent: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 96%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
 }
 
 .theme-green {
   --primary: hsl(142, 71%, 45%);
-  --secondary: hsl(142, 69%, 70%);
-  --accent: hsl(142, 69%, 90%);
-  --muted: hsl(142, 69%, 98%);
-  --border: hsl(142, 69%, 92%);
-  --input: hsl(142, 69%, 92%);
+  --secondary: hsl(210, 40%, 96%);
+  --accent: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 96%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
 }
 
 .theme-blue {
   --primary: hsl(221, 83%, 53%);
-  --secondary: hsl(221, 83%, 73%);
-  --accent: hsl(221, 83%, 93%);
-  --muted: hsl(221, 83%, 98%);
-  --border: hsl(221, 83%, 92%);
-  --input: hsl(221, 83%, 92%);
+  --secondary: hsl(210, 40%, 96%);
+  --accent: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 96%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
 }
 
 .theme-orange {
   --primary: hsl(38, 92%, 50%);
-  --secondary: hsl(38, 92%, 70%);
-  --accent: hsl(38, 92%, 90%);
-  --muted: hsl(38, 92%, 98%);
-  --border: hsl(38, 92%, 92%);
-  --input: hsl(38, 92%, 92%);
+  --secondary: hsl(210, 40%, 96%);
+  --accent: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 96%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
 }
 
 .theme-teal {
   --primary: hsl(173, 58%, 39%);
-  --secondary: hsl(173, 58%, 59%);
-  --accent: hsl(173, 58%, 89%);
-  --muted: hsl(173, 58%, 98%);
-  --border: hsl(173, 58%, 92%);
-  --input: hsl(173, 58%, 92%);
+  --secondary: hsl(210, 40%, 96%);
+  --accent: hsl(210, 40%, 96%);
+  --muted: hsl(210, 40%, 96%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
 }
 
 body {
