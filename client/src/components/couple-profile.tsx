@@ -16,9 +16,17 @@ export default function CoupleProfile() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const handleSaveProfile = (newData: any) => {
-    setCoupleData(prev => ({ ...prev, ...newData }));
+    // Converter os dados do modal para a estrutura do casal
+    const updatedData = {
+      ...coupleData,
+      partner1: newData.person1Name || newData.partner1,
+      partner2: newData.person2Name || newData.partner2,
+      relationshipStart: newData.relationshipStart || coupleData.relationshipStart,
+      bio: newData.bio || coupleData.bio
+    };
+    setCoupleData(updatedData);
     // Aqui você pode adicionar lógica para salvar no backend
-    console.log("Perfil atualizado:", newData);
+    console.log("Perfil atualizado:", updatedData);
   };
 
   const calculateDaysTogether = () => {
@@ -88,7 +96,12 @@ export default function CoupleProfile() {
         <EditProfileModal
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
-          currentProfile={coupleData}
+          profileData={{
+            person1Name: coupleData.partner1,
+            person2Name: coupleData.partner2,
+            relationshipStart: coupleData.relationshipStart,
+            bio: coupleData.bio
+          }}
           onSave={handleSaveProfile}
         />
       </CardContent>
