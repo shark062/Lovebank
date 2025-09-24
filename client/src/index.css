@@ -123,11 +123,11 @@
   --popover-foreground: hsl(222.2, 84%, 4.9%);
   --primary: hsl(344, 79%, 59%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(210, 40%, 96%);
+  --secondary: hsl(0, 0%, 98%);
   --secondary-foreground: hsl(222.2, 84%, 4.9%);
-  --muted: hsl(210, 40%, 96%);
+  --muted: hsl(0, 0%, 96%);
   --muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --accent: hsl(210, 40%, 96%);
+  --accent: hsl(0, 0%, 96%);
   --accent-foreground: hsl(222.2, 84%, 4.9%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 100%);
@@ -190,7 +190,7 @@
 
 body {
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 50%, #e9d5ff 100%);
+  background: #ffffff;
   min-height: 100vh;
 }
 

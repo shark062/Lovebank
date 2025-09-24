@@ -31,7 +31,7 @@ export default function LoveQuotes() {
   };
 
   return (
-    <Card className="mb-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
+    <Card className="mb-6 bg-white border-rose-200 shadow-md">
       <CardContent className="p-4 text-center">
         <div className="flex items-center justify-center mb-2">
           <i className="fas fa-quote-left text-rose-400 text-sm mr-2"></i>

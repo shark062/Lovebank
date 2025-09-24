@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,11 +33,11 @@ export default function CoupleProfile() {
     const anniversary = new Date(coupleData.anniversary);
     const currentYear = new Date().getFullYear();
     anniversary.setFullYear(currentYear);
-    
+
     if (anniversary < new Date()) {
       anniversary.setFullYear(currentYear + 1);
     }
-    
+
     const diffTime = anniversary.getTime() - new Date().getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
@@ -58,22 +57,22 @@ export default function CoupleProfile() {
       </CardHeader>
       <CardContent className="pt-0">
         <div className="grid grid-cols-2 gap-4 text-center">
-          <div className="bg-white/50 rounded-lg p-3">
+          <div className="bg-gray-50 rounded-lg p-3">
             <div className="text-2xl font-bold text-primary">{calculateDaysTogether()}</div>
             <div className="text-xs text-muted-foreground">Dias juntos</div>
           </div>
-          <div className="bg-white/50 rounded-lg p-3">
+          <div className="bg-gray-50 rounded-lg p-3">
             <div className="text-2xl font-bold text-secondary">{getNextAnniversary()}</div>
             <div className="text-xs text-muted-foreground">Dias para aniversário</div>
           </div>
         </div>
-        
+
         {coupleData.bio && (
           <div className="mt-3 text-center">
             <p className="text-xs text-muted-foreground italic">{coupleData.bio}</p>
           </div>
         )}
-        
+
         <div className="mt-4 text-center">
           <Button 
             variant="outline" 
@@ -85,7 +84,7 @@ export default function CoupleProfile() {
             Editar Perfil
           </Button>
         </div>
-        
+
         <EditProfileModal
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
