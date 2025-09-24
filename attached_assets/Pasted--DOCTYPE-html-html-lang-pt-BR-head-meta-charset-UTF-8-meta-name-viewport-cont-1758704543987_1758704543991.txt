@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casal Finance - Gestão Financeira para Casais</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff8fa3;
+            --accent-color: #ffb3c1;
+            --dark-color: #590d22;
+            --light-color: #fff0f3;
+            --text-color: #333;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --gradient: linear-gradient(135deg, #ff4d6d 0%, #ff8fa3 100%);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --border-radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--light-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><path fill="rgba(255,255,255,0.1)" d="M30,30 Q50,10 70,30 T90,50 Q70,70 50,90 T30,70 Q10,50 30,30 Z"/></svg>');
+            background-size: 200px;
+            opacity: 0.2;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo i {
+            margin-right: 10px;
+        }
+
+        .balance-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .balance-hidden {
+            letter-spacing: 5px;
+            font-size: 28px;
+        }
+
+        .balance-actions {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .balance-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            background: rgba(255, 255, 255, 0.2);
+            width: 80px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .balance-action:hover {
+            transform: translateY(-5px);
+        }
+
+        .balance-action i {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .see-all {
+            color: var(--primary-color);
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .health-card {
+            background: var(--gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .health-icon {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+
+        .health-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .health-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .health-progress {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            width: 75%;
+        }
+
+        .transactions-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .transaction-details h4 {
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .transaction-details p {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+        }
+
+        .expense {
+            color: #ff4d6d;
+        }
+
+        .income {
+            color: #4CAF50;
+        }
+
+        /* Navigation */
+        .nav-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #777;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: var(--light-color);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.3s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Customization Panel */
+        .customization-panel {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: right 0.3s;
+            z-index: 200;
+            overflow-y: auto;
+        }
+
+        .customization-panel.open {
+            right: 0;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .theme-option {
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .theme-option.active {
+            border-color: var(--primary-color);
+        }
+
+        .theme-1 { background: linear-gradient(135deg, #ff4d6d 0%, #ff8fa3 100%); }
+        .theme-2 { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); }
+        .theme-3 { background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%); }
+        .theme-4 { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); }
+        .theme-5 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+        .theme-6 { background: linear-gradient(135deg, #fad961 0%, #f76b1c 100%); }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                box-shadow: none;
+            }
+            
+            .nav-bottom {
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-heart"></i>
+                    Casal Finance
+                </div>
+                <div class="header-actions">
+                    <i class="fas fa-cog" id="settings-btn"></i>
+                </div>
+            </div>
+            
+            <div class="balance-container">
+                <div class="balance-label">Saldo Total do Casal</div>
+                <div class="balance-amount" id="balance-display">
+                    <span id="balance-value">R$ 5.247,89</span>
+                    <i class="fas fa-eye" id="toggle-balance"></i>
+                </div>
+                
+                <div class="balance-actions">
+                    <div class="balance-action" id="add-income">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Adicionar</span>
+                    </div>
+                    <div class="balance-action" id="add-expense">
+                        <i class="fas fa-minus-circle"></i>
+                        <span>Gastar</span>
+                    </div>
+                    <div class="balance-action" id="transfer">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transferir</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Saúde Financeira -->
+            <div class="section-title">
+                <h2>Saúde Financeira</h2>
+                <span class="see-all">Detalhes</span>
+            </div>
+            
+            <div class="card health-card">
+                <div class="health-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="health-info">
+                    <h3>Boa Saúde Financeira</h3>
+                    <p>75% das metas atingidas</p>
+                    <div class="health-bar">
+                        <div class="health-progress"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transações Recentes -->
+            <div class="section-title">
+                <h2>Transações Recentes</h2>
+                <span class="see-all">Ver todas</span>
+            </div>
+            
+            <div class="card transactions-list">
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h4>Supermercado</h4>
+                            <p>Hoje • Com Maria</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount expense">- R$ 187,90</div>
+                </div>
+                
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h4>Jantar</h4>
+                            <p>Ontem • Com João</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount expense">- R$ 120,00</div>
+                </div>
+                
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h4>Salário</h4>
+                            <p>15/06 • João</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount income">+ R$ 3.500,00</div>
+                </div>
+                
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h4>Aluguel</h4>
+                            <p>10/06 • Conta conjunta</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount expense">- R$ 1.200,00</div>
+                </div>
+            </div>
+            
+            <!-- Metas do Casal -->
+            <div class="section-title">
+                <h2>Metas do Casal</h2>
+                <span class="see-all">Nova meta</span>
+            </div>
+            
+            <div class="card">
+                <div class="goal-item">
+                    <div class="goal-info">
+                        <h4>Viagem à Europa</h4>
+                        <p>R$ 15.000,00 • 45% concluído</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="goal-item" style="margin-top: 15px;">
+                    <div class="goal-info">
+                        <h4>Móveis Novos</h4>
+                        <p>R$ 5.000,00 • 80% concluído</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="nav-bottom">
+            <div class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Início</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Relatórios</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-wallet"></i>
+                <span>Contas</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-user-friends"></i>
+                <span>Casal</span>
+            </div>
+        </nav>
+        
+        <!-- Modal para Adicionar Transação -->
+        <div class="modal" id="transaction-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">Adicionar Transação</h2>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label for="transaction-type">Tipo</label>
+                        <select id="transaction-type" class="form-control">
+                            <option value="expense">Despesa</option>
+                            <option value="income">Receita</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-amount">Valor</label>
+                        <input type="number" id="transaction-amount" class="form-control" placeholder="R$ 0,00">
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-category">Categoria</label>
+                        <select id="transaction-category" class="form-control">
+                            <option value="food">Alimentação</option>
+                            <option value="home">Casa</option>
+                            <option value="transport">Transporte</option>
+                            <option value="entertainment">Lazer</option>
+                            <option value="health">Saúde</option>
+                            <option value="other">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-description">Descrição</label>
+                        <input type="text" id="transaction-description" class="form-control" placeholder="Descrição da transação">
+                    </div>
+                    <button type="submit" class="btn">Adicionar Transação</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Painel de Personalização -->
+        <div class="customization-panel" id="customization-panel">
+            <h2>Personalizar App</h2>
+            <p>Deixe o app com a cara do seu casal</p>
+            
+            <h3 style="margin-top: 20px;">Tema de Cores</h3>
+            <div class="theme-options">
+                <div class="theme-option theme-1 active" data-theme="1"></div>
+                <div class="theme-option theme-2" data-theme="2"></div>
+                <div class="theme-option theme-3" data-theme="3"></div>
+                <div class="theme-option theme-4" data-theme="4"></div>
+                <div class="theme-option theme-5" data-theme="5"></div>
+                <div class="theme-option theme-6" data-theme="6"></div>
+            </div>
+            
+            <h3 style="margin-top: 20px;">Foto do Casal</h3>
+            <div style="text-align: center; margin: 15px 0;">
+                <div style="width: 100px; height: 100px; border-radius: 50%; background: #eee; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #777;">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <button class="btn" style="margin-top: 10px; width: auto; padding: 8px 15px;">Alterar Foto</button>
+            </div>
+            
+            <h3 style="margin-top: 20px;">Nomes do Casal</h3>
+            <div class="form-group">
+                <label for="partner1-name">Primeiro Parceiro</label>
+                <input type="text" id="partner1-name" class="form-control" value="João">
+            </div>
+            <div class="form-group">
+                <label for="partner2-name">Segundo Parceiro</label>
+                <input type="text" id="partner2-name" class="form-control" value="Maria">
+            </div>
+            
+            <button class="btn" style="margin-top: 20px;">Salvar Personalizações</button>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const toggleBalanceBtn = document.getElementById('toggle-balance');
+        const balanceValue = document.getElementById('balance-value');
+        const balanceDisplay = document.getElementById('balance-display');
+        const transactionModal = document.getElementById('transaction-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const transactionForm = document.getElementById('transaction-form');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const addIncomeBtn = document.getElementById('add-income');
+        const addExpenseBtn = document.getElementById('add-expense');
+        const transferBtn = document.getElementById('transfer');
+        const settingsBtn = document.getElementById('settings-btn');
+        const customizationPanel = document.getElementById('customization-panel');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        
+        // Estado do aplicativo
+        let balanceVisible = true;
+        let currentTheme = 1;
+        
+        // Alternar visibilidade do saldo
+        toggleBalanceBtn.addEventListener('click', function() {
+            balanceVisible = !balanceVisible;
+            if (balanceVisible) {
+                balanceValue.textContent = 'R$ 5.247,89';
+                toggleBalanceBtn.className = 'fas fa-eye';
+            } else {
+                balanceValue.textContent = '••••••••';
+                toggleBalanceBtn.className = 'fas fa-eye-slash';
+            }
+        });
+        
+        // Abrir modal para adicionar receita
+        addIncomeBtn.addEventListener('click', function() {
+            modalTitle.textContent = 'Adicionar Receita';
+            document.getElementById('transaction-type').value = 'income';
+            transactionModal.style.display = 'flex';
+        });
+        
+        // Abrir modal para adicionar despesa
+        addExpenseBtn.addEventListener('click', function() {
+            modalTitle.textContent = 'Adicionar Despesa';
+            document.getElementById('transaction-type').value = 'expense';
+            transactionModal.style.display = 'flex';
+        });
+        
+        // Abrir modal para transferência
+        transferBtn.addEventListener('click', function() {
+            modalTitle.textContent = 'Fazer Transferência';
+            document.getElementById('transaction-type').value = 'transfer';
+            transactionModal.style.display = 'flex';
+        });
+        
+        // Fechar modal
+        closeModalBtn.addEventListener('click', function() {
+            transactionModal.style.display = 'none';
+        });
+        
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(event) {
+            if (event.target === transactionModal) {
+                transactionModal.style.display = 'none';
+            }
+        });
+        
+        // Enviar formulário de transação
+        transactionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Aqui iria a lógica para adicionar a transação
+            alert('Transação adicionada com sucesso!');
+            transactionModal.style.display = 'none';
+            transactionForm.reset();
+        });
+        
+        // Abrir painel de personalização
+        settingsBtn.addEventListener('click', function() {
+            customizationPanel.classList.add('open');
+        });
+        
+        // Fechar painel de personalização ao clicar fora
+        document.addEventListener('click', function(event) {
+            if (!customizationPanel.contains(event.target) && event.target !== settingsBtn) {
+                customizationPanel.classList.remove('open');
+            }
+        });
+        
+        // Alterar tema
+        themeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remover classe active de todos os temas
+                themeOptions.forEach(opt => opt.classList.remove('active'));
+                // Adicionar classe active ao tema selecionado
+                this.classList.add('active');
+                currentTheme = this.getAttribute('data-theme');
+                applyTheme(currentTheme);
+            });
+        });
+        
+        // Aplicar tema selecionado
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            
+            switch(theme) {
+                case '1':
+                    root.style.setProperty('--primary-color', '#ff4d6d');
+                    root.style.setProperty('--secondary-color', '#ff8fa3');
+                    root.style.setProperty('--accent-color', '#ffb3c1');
+                    root.style.setProperty('--dark-color', '#590d22');
+                    root.style.setProperty('--light-color', '#fff0f3');
+                    break;
+                case '2':
+                    root.style.setProperty('--primary-color', '#6a11cb');
+                    root.style.setProperty('--secondary-color', '#2575fc');
+                    root.style.setProperty('--accent-color', '#8a8dff');
+                    root.style.setProperty('--dark-color', '#1a0338');
+                    root.style.setProperty('--light-color', '#f0f5ff');
+                    break;
+                case '3':
+                    root.style.setProperty('--primary-color', '#00b09b');
+                    root.style.setProperty('--secondary-color', '#96c93d');
+                    root.style.setProperty('--accent-color', '#c0e572');
+                    root.style.setProperty('--dark-color', '#004a3f');
+                    root.style.setProperty('--light-color', '#f0fff5');
+                    break;
+                case '4':
+                    root.style.setProperty('--primary-color', '#ff9a9e');
+                    root.style.setProperty('--secondary-color', '#fad0c4');
+                    root.style.setProperty('--accent-color', '#fad0c4');
+                    root.style.setProperty('--dark-color', '#8c4a4d');
+                    root.style.setProperty('--light-color', '#fff5f5');
+                    break;
+                case '5':
+                    root.style.setProperty('--primary-color', '#a18cd1');
+                    root.style.setProperty('--secondary-color', '#fbc2eb');
+                    root.style.setProperty('--accent-color', '#fbc2eb');
+                    root.style.setProperty('--dark-color', '#554a75');
+                    root.style.setProperty('--light-color', '#faf5ff');
+                    break;
+                case '6':
+                    root.style.setProperty('--primary-color', '#fad961');
+                    root.style.setProperty('--secondary-color', '#f76b1c');
+                    root.style.setProperty('--accent-color', '#f76b1c');
+                    root.style.setProperty('--dark-color', '#8c5e0f');
+                    root.style.setProperty('--light-color', '#fffaf0');
+                    break;
+            }
+            
+            // Atualizar gradiente
+            root.style.setProperty('--gradient', `linear-gradient(135deg, ${getComputedStyle(root).getPropertyValue('--primary-color')} 0%, ${getComputedStyle(root).getPropertyValue('--secondary-color')} 100%)`);
+        }
+        
+        // Adicionar animação de pulso ao ícone do coração no logo
+        const heartIcon = document.querySelector('.logo i');
+        setInterval(() => {
+            heartIcon.classList.toggle('pulse');
+        }, 3000);
+    </script>
+</body>
+</html>
