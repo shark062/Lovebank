@@ -1,4 +1,13 @@
+
+import { useState } from "react";
 import { useTheme } from "@/hooks/use-theme";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 interface SettingsPanelProps {
   isOpen: boolean;
@@ -7,6 +16,42 @@ interface SettingsPanelProps {
 
 export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   const { theme, setTheme } = useTheme();
+  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+  const [isGoalsDialogOpen, setIsGoalsDialogOpen] = useState(false);
+  const [isRulesDialogOpen, setIsRulesDialogOpen] = useState(false);
+  const [isNotificationsDialogOpen, setIsNotificationsDialogOpen] = useState(false);
+  const [isSecurityDialogOpen, setIsSecurityDialogOpen] = useState(false);
+  
+  // Estados para configurações
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [pushNotifications, setPushNotifications] = useState(true);
+  const [weeklyReports, setWeeklyReports] = useState(true);
+  
+  // Estados para perfil
+  const [profileData, setProfileData] = useState({
+    name: "João Silva",
+    email: "joao@email.com",
+    phone: "(11) 99999-9999"
+  });
+  
+  // Estados para metas compartilhadas
+  const [sharedGoals, setSharedGoals] = useState([
+    { id: 1, title: "Viagem para Paris", target: 15000, current: 3500 },
+    { id: 2, title: "Casa própria", target: 250000, current: 45000 }
+  ]);
+  
+  // Estados para regras de gastos
+  const [expenseRules, setExpenseRules] = useState({
+    monthlyLimit: 5000,
+    individualLimit: 500,
+    approvalRequired: 1000,
+    categoryLimits: {
+      food: 800,
+      entertainment: 400,
+      shopping: 600
+    }
+  });
 
   const themes = [
     { id: "default", name: "Rosa", gradient: "from-pink-500 to-pink-300" },
@@ -19,6 +64,49 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
 
   const handleThemeChange = (themeId: string) => {
     setTheme(themeId as any);
+  };
+
+  const handleProfileSave = () => {
+    // Aqui você salvaria os dados do perfil
+    console.log("Salvando perfil:", profileData);
+    setIsProfileDialogOpen(false);
+  };
+
+  const handleGoalsSave = () => {
+    // Aqui você salvaria as metas compartilhadas
+    console.log("Salvando metas:", sharedGoals);
+    setIsGoalsDialogOpen(false);
+  };
+
+  const handleRulesSave = () => {
+    // Aqui você salvaria as regras de gastos
+    console.log("Salvando regras:", expenseRules);
+    setIsRulesDialogOpen(false);
+  };
+
+  const handleNotificationsSave = () => {
+    // Aqui você salvaria as configurações de notificações
+    console.log("Salvando notificações:", {
+      notificationsEnabled,
+      emailNotifications,
+      pushNotifications,
+      weeklyReports
+    });
+    setIsNotificationsDialogOpen(false);
+  };
+
+  const handleLogout = () => {
+    // Aqui você implementaria o logout
+    console.log("Fazendo logout...");
+    // Redirecionar para página de login ou limpar sessão
+  };
+
+  const openHelp = () => {
+    window.open("https://lovebank.help", "_blank");
+  };
+
+  const openContact = () => {
+    window.open("mailto:suporte@lovebank.com", "_blank");
   };
 
   return (
@@ -68,38 +156,142 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
         <div className="mb-8">
           <h3 className="text-lg font-medium mb-4">Configurações do Casal</h3>
           <div className="space-y-3">
-            <button 
-              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
-              data-testid="button-couple-profile"
-            >
-              <div className="flex items-center space-x-3">
-                <i className="fas fa-heart text-primary"></i>
-                <span>Perfil do Casal</span>
-              </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
-            </button>
+            <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+                  data-testid="button-couple-profile"
+                >
+                  <div className="flex items-center space-x-3">
+                    <i className="fas fa-heart text-primary"></i>
+                    <span>Perfil do Casal</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-muted-foreground"></i>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Perfil do Casal</DialogTitle>
+                  <DialogDescription>
+                    Configure as informações do seu relacionamento.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="partner1">Nome do Parceiro 1</Label>
+                    <Input id="partner1" placeholder="Nome do primeiro parceiro" />
+                  </div>
+                  <div>
+                    <Label htmlFor="partner2">Nome do Parceiro 2</Label>
+                    <Input id="partner2" placeholder="Nome do segundo parceiro" />
+                  </div>
+                  <div>
+                    <Label htmlFor="anniversary">Data do relacionamento</Label>
+                    <Input id="anniversary" type="date" />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleProfileSave}>Salvar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             
-            <button 
-              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
-              data-testid="button-shared-goals"
-            >
-              <div className="flex items-center space-x-3">
-                <i className="fas fa-bullseye text-primary"></i>
-                <span>Metas Compartilhadas</span>
-              </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
-            </button>
+            <Dialog open={isGoalsDialogOpen} onOpenChange={setIsGoalsDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+                  data-testid="button-shared-goals"
+                >
+                  <div className="flex items-center space-x-3">
+                    <i className="fas fa-bullseye text-primary"></i>
+                    <span>Metas Compartilhadas</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-muted-foreground"></i>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Metas Compartilhadas</DialogTitle>
+                  <DialogDescription>
+                    Gerencie suas metas financeiras em conjunto.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  {sharedGoals.map((goal) => (
+                    <div key={goal.id} className="border rounded-lg p-4">
+                      <h4 className="font-medium">{goal.title}</h4>
+                      <p className="text-sm text-muted-foreground">
+                        R$ {goal.current.toLocaleString()} / R$ {goal.target.toLocaleString()}
+                      </p>
+                      <div className="w-full bg-muted rounded-full h-2 mt-2">
+                        <div 
+                          className="bg-primary h-2 rounded-full" 
+                          style={{ width: `${(goal.current / goal.target) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleGoalsSave}>Salvar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             
-            <button 
-              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
-              data-testid="button-expense-rules"
-            >
-              <div className="flex items-center space-x-3">
-                <i className="fas fa-handshake text-primary"></i>
-                <span>Regras de Gastos</span>
-              </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
-            </button>
+            <Dialog open={isRulesDialogOpen} onOpenChange={setIsRulesDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+                  data-testid="button-expense-rules"
+                >
+                  <div className="flex items-center space-x-3">
+                    <i className="fas fa-handshake text-primary"></i>
+                    <span>Regras de Gastos</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-muted-foreground"></i>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Regras de Gastos</DialogTitle>
+                  <DialogDescription>
+                    Configure limites e regras para os gastos do casal.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="monthlyLimit">Limite Mensal (R$)</Label>
+                    <Input 
+                      id="monthlyLimit" 
+                      type="number" 
+                      value={expenseRules.monthlyLimit}
+                      onChange={(e) => setExpenseRules({...expenseRules, monthlyLimit: Number(e.target.value)})}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="individualLimit">Limite Individual (R$)</Label>
+                    <Input 
+                      id="individualLimit" 
+                      type="number" 
+                      value={expenseRules.individualLimit}
+                      onChange={(e) => setExpenseRules({...expenseRules, individualLimit: Number(e.target.value)})}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="approvalRequired">Aprovação necessária acima de (R$)</Label>
+                    <Input 
+                      id="approvalRequired" 
+                      type="number" 
+                      value={expenseRules.approvalRequired}
+                      onChange={(e) => setExpenseRules({...expenseRules, approvalRequired: Number(e.target.value)})}
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleRulesSave}>Salvar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
@@ -110,6 +302,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
             <button 
               className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
               data-testid="button-edit-profile"
+              onClick={() => setIsProfileDialogOpen(true)}
             >
               <div className="flex items-center space-x-3">
                 <i className="fas fa-user text-primary"></i>
@@ -118,27 +311,126 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
               <i className="fas fa-chevron-right text-muted-foreground"></i>
             </button>
             
-            <button 
-              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
-              data-testid="button-notifications"
-            >
-              <div className="flex items-center space-x-3">
-                <i className="fas fa-bell text-primary"></i>
-                <span>Notificações</span>
-              </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
-            </button>
+            <Dialog open={isNotificationsDialogOpen} onOpenChange={setIsNotificationsDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+                  data-testid="button-notifications"
+                >
+                  <div className="flex items-center space-x-3">
+                    <i className="fas fa-bell text-primary"></i>
+                    <span>Notificações</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-muted-foreground"></i>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Configurações de Notificações</DialogTitle>
+                  <DialogDescription>
+                    Configure como você quer receber notificações.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="notifications-enabled">Notificações Ativadas</Label>
+                      <p className="text-sm text-muted-foreground">Receber todas as notificações</p>
+                    </div>
+                    <Switch 
+                      id="notifications-enabled"
+                      checked={notificationsEnabled}
+                      onCheckedChange={setNotificationsEnabled}
+                    />
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="email-notifications">Email</Label>
+                      <p className="text-sm text-muted-foreground">Receber notificações por email</p>
+                    </div>
+                    <Switch 
+                      id="email-notifications"
+                      checked={emailNotifications}
+                      onCheckedChange={setEmailNotifications}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="push-notifications">Push</Label>
+                      <p className="text-sm text-muted-foreground">Notificações no aplicativo</p>
+                    </div>
+                    <Switch 
+                      id="push-notifications"
+                      checked={pushNotifications}
+                      onCheckedChange={setPushNotifications}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="weekly-reports">Relatórios Semanais</Label>
+                      <p className="text-sm text-muted-foreground">Resumo financeiro semanal</p>
+                    </div>
+                    <Switch 
+                      id="weekly-reports"
+                      checked={weeklyReports}
+                      onCheckedChange={setWeeklyReports}
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleNotificationsSave}>Salvar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             
-            <button 
-              className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
-              data-testid="button-security"
-            >
-              <div className="flex items-center space-x-3">
-                <i className="fas fa-shield-alt text-primary"></i>
-                <span>Segurança</span>
-              </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
-            </button>
+            <Dialog open={isSecurityDialogOpen} onOpenChange={setIsSecurityDialogOpen}>
+              <DialogTrigger asChild>
+                <button 
+                  className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
+                  data-testid="button-security"
+                >
+                  <div className="flex items-center space-x-3">
+                    <i className="fas fa-shield-alt text-primary"></i>
+                    <span>Segurança</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-muted-foreground"></i>
+                </button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Configurações de Segurança</DialogTitle>
+                  <DialogDescription>
+                    Gerencie a segurança da sua conta.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="current-password">Senha Atual</Label>
+                    <Input id="current-password" type="password" />
+                  </div>
+                  <div>
+                    <Label htmlFor="new-password">Nova Senha</Label>
+                    <Input id="new-password" type="password" />
+                  </div>
+                  <div>
+                    <Label htmlFor="confirm-password">Confirmar Nova Senha</Label>
+                    <Input id="confirm-password" type="password" />
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label>Autenticação em Duas Etapas</Label>
+                      <p className="text-sm text-muted-foreground">Adicionar camada extra de segurança</p>
+                    </div>
+                    <Switch />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button>Atualizar Segurança</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
         
@@ -149,35 +441,53 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
             <button 
               className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
               data-testid="button-help"
+              onClick={openHelp}
             >
               <div className="flex items-center space-x-3">
                 <i className="fas fa-question-circle text-primary"></i>
                 <span>Central de Ajuda</span>
               </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
+              <i className="fas fa-external-link-alt text-muted-foreground"></i>
             </button>
             
             <button 
               className="w-full flex items-center justify-between p-3 hover:bg-muted rounded-lg transition-colors"
               data-testid="button-contact"
+              onClick={openContact}
             >
               <div className="flex items-center space-x-3">
                 <i className="fas fa-envelope text-primary"></i>
                 <span>Contato</span>
               </div>
-              <i className="fas fa-chevron-right text-muted-foreground"></i>
+              <i className="fas fa-external-link-alt text-muted-foreground"></i>
             </button>
           </div>
         </div>
         
         <div className="pt-4 border-t border-border">
-          <button 
-            className="w-full flex items-center justify-center space-x-2 p-3 text-destructive hover:bg-red-50 rounded-lg transition-colors"
-            data-testid="button-logout"
-          >
-            <i className="fas fa-sign-out-alt"></i>
-            <span>Sair da Conta</span>
-          </button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button 
+                className="w-full flex items-center justify-center space-x-2 p-3 text-destructive hover:bg-red-50 rounded-lg transition-colors"
+                data-testid="button-logout"
+              >
+                <i className="fas fa-sign-out-alt"></i>
+                <span>Sair da Conta</span>
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar Logout</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Tem certeza que deseja sair da sua conta? Você precisará fazer login novamente.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleLogout}>Sair</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
     </div>

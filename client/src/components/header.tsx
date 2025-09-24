@@ -52,7 +52,7 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-2">
             <i className="fas fa-heart text-2xl pulse-gentle"></i>
-            <h1 className="text-xl font-bold">Casal Finance</h1>
+            <h1 className="text-xl font-bold">LoveBank</h1>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
