@@ -3,6 +3,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ensure white backgrounds for all components */
+* {
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+}
+
+.bg-gradient-to-br {
+  background: white !important;
+}
+
+.bg-opacity-90 {
+  background-color: white !important;
+}
+
+.backdrop-blur-sm {
+  backdrop-filter: none !important;
+  background-color: white !important;
+}
+
 /* Tema customizado */
 :root {
   --primary: #ec4899;

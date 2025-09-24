@@ -1,170 +1,123 @@
-
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Save, X } from "lucide-react";
 
 interface EditProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
-  currentProfile: {
-    partner1: string;
-    partner2: string;
+  profileData: {
+    person1Name: string;
+    person2Name: string;
     relationshipStart: string;
-    anniversary: string;
-    bio?: string;
+    bio: string;
   };
-  onSave: (profile: any) => void;
+  onSave: (data: any) => void;
 }
 
-export default function EditProfileModal({ isOpen, onClose, currentProfile, onSave }: EditProfileModalProps) {
-  const [formData, setFormData] = useState({
-    partner1: currentProfile.partner1,
-    partner2: currentProfile.partner2,
-    relationshipStart: currentProfile.relationshipStart,
-    anniversary: currentProfile.anniversary,
-    bio: currentProfile.bio || ""
-  });
+export default function EditProfileModal({ 
+  isOpen, 
+  onClose, 
+  profileData, 
+  onSave 
+}: EditProfileModalProps) {
+  const [formData, setFormData] = useState(profileData);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    
-    if (!formData.partner1.trim()) {
-      newErrors.partner1 = "Nome do primeiro parceiro é obrigatório";
-    }
-    
-    if (!formData.partner2.trim()) {
-      newErrors.partner2 = "Nome do segundo parceiro é obrigatório";
-    }
-    
-    if (!formData.relationshipStart) {
-      newErrors.relationshipStart = "Data de início do relacionamento é obrigatória";
-    }
-    
-    if (!formData.anniversary) {
-      newErrors.anniversary = "Data de aniversário é obrigatória";
-    }
-    
-    if (new Date(formData.relationshipStart) > new Date(formData.anniversary)) {
-      newErrors.anniversary = "Data de aniversário deve ser posterior ao início do relacionamento";
-    }
-    
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const handleSave = () => {
+    onSave(formData);
+    onClose();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (validateForm()) {
-      onSave(formData);
-      onClose();
-    }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: "" }));
-    }
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="bg-white border border-gray-200 shadow-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            <i className="fas fa-heart text-primary"></i>
-            <span>Editar Perfil do Casal</span>
+          <DialogTitle className="text-xl font-semibold text-gray-900">
+            Editar Perfil do Casal
           </DialogTitle>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="partner1">Primeiro Parceiro</Label>
-              <Input
-                id="partner1"
-                value={formData.partner1}
-                onChange={(e) => handleInputChange("partner1", e.target.value)}
-                className={errors.partner1 ? "border-destructive" : ""}
-                placeholder="Nome do parceiro"
-              />
-              {errors.partner1 && (
-                <p className="text-sm text-destructive mt-1">{errors.partner1}</p>
-              )}
-            </div>
-            
-            <div>
-              <Label htmlFor="partner2">Segundo Parceiro</Label>
-              <Input
-                id="partner2"
-                value={formData.partner2}
-                onChange={(e) => handleInputChange("partner2", e.target.value)}
-                className={errors.partner2 ? "border-destructive" : ""}
-                placeholder="Nome do parceiro"
-              />
-              {errors.partner2 && (
-                <p className="text-sm text-destructive mt-1">{errors.partner2}</p>
-              )}
-            </div>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="person1Name" className="text-sm font-medium text-gray-700">
+              Nome da Pessoa 1
+            </Label>
+            <Input
+              id="person1Name"
+              value={formData.person1Name}
+              onChange={(e) => handleChange('person1Name', e.target.value)}
+              className="bg-white border-gray-300"
+              placeholder="Digite o nome..."
+            />
           </div>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="relationshipStart">Início do Relacionamento</Label>
-              <Input
-                id="relationshipStart"
-                type="date"
-                value={formData.relationshipStart}
-                onChange={(e) => handleInputChange("relationshipStart", e.target.value)}
-                className={errors.relationshipStart ? "border-destructive" : ""}
-              />
-              {errors.relationshipStart && (
-                <p className="text-sm text-destructive mt-1">{errors.relationshipStart}</p>
-              )}
-            </div>
-            
-            <div>
-              <Label htmlFor="anniversary">Data de Aniversário</Label>
-              <Input
-                id="anniversary"
-                type="date"
-                value={formData.anniversary}
-                onChange={(e) => handleInputChange("anniversary", e.target.value)}
-                className={errors.anniversary ? "border-destructive" : ""}
-              />
-              {errors.anniversary && (
-                <p className="text-sm text-destructive mt-1">{errors.anniversary}</p>
-              )}
-            </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="person2Name" className="text-sm font-medium text-gray-700">
+              Nome da Pessoa 2
+            </Label>
+            <Input
+              id="person2Name"
+              value={formData.person2Name}
+              onChange={(e) => handleChange('person2Name', e.target.value)}
+              className="bg-white border-gray-300"
+              placeholder="Digite o nome..."
+            />
           </div>
-          
-          <div>
-            <Label htmlFor="bio">Biografia do Casal (Opcional)</Label>
+
+          <div className="space-y-2">
+            <Label htmlFor="relationshipStart" className="text-sm font-medium text-gray-700">
+              Data do Relacionamento
+            </Label>
+            <Input
+              id="relationshipStart"
+              type="date"
+              value={formData.relationshipStart}
+              onChange={(e) => handleChange('relationshipStart', e.target.value)}
+              className="bg-white border-gray-300"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="bio" className="text-sm font-medium text-gray-700">
+              Biografia do Casal
+            </Label>
             <Textarea
               id="bio"
               value={formData.bio}
-              onChange={(e) => handleInputChange("bio", e.target.value)}
+              onChange={(e) => handleChange('bio', e.target.value)}
+              className="bg-white border-gray-300 min-h-[100px]"
               placeholder="Conte um pouco sobre vocês..."
-              rows={3}
             />
           </div>
-          
-          <div className="flex justify-end space-x-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button type="submit">
-              <i className="fas fa-save mr-2"></i>
-              Salvar Alterações
-            </Button>
-          </div>
-        </form>
+        </div>
+
+        <div className="flex justify-end space-x-2 pt-4">
+          <Button 
+            variant="outline" 
+            onClick={onClose}
+            className="bg-white border-gray-300 hover:bg-gray-50"
+          >
+            <X className="w-4 h-4 mr-2" />
+            Cancelar
+          </Button>
+          <Button 
+            onClick={handleSave}
+            className="bg-pink-500 hover:bg-pink-600 text-white"
+          >
+            <Save className="w-4 h-4 mr-2" />
+            Salvar
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
