@@ -9,7 +9,7 @@ import FinancialHealth from "../components/financial-health";
 import RecentTransactions from "../components/recent-transactions";
 import MonthlyOverview from "../components/monthly-overview";
 import Goals from "../components/goals";
-import BottomNavigation from "../components/bottom-navigation";
+
 import TransactionModal from "../components/transaction-modal";
 import SettingsPanel from "../components/settings-panel";
 import RomanticNotifications from "../components/romantic-notifications";
@@ -31,25 +31,31 @@ export default function Dashboard() {
 
   const renderCurrentSection = () => {
     switch (currentSection) {
+      case "dashboard":
+        return <CoupleProfile />;
+      case "transactions":
+        return <RecentTransactions />;
+      case "reports":
+        return <MonthlyOverview />;
+      case "profile":
+        return <CoupleProfile />;
       case "coupleProfile":
         return <CoupleProfile />;
-      case "loveQuotes":
+      case "quotes":
         return <LoveQuotes />;
-      case "dreamJar":
+      case "dreams":
         return <DreamJar />;
-      case "coupleChallenge":
+      case "challenges":
         return <CoupleChallenge />;
-      case "sharedExpenses":
+      case "expenses":
         return <SharedExpenses />;
-      case "financialHealth":
+      case "health":
         return <FinancialHealth />;
-      case "recentTransactions":
-        return <RecentTransactions />;
-      case "monthlyOverview":
+      case "overview":
         return <MonthlyOverview />;
       case "goals":
         return <Goals />;
-      case "romanticNotifications":
+      case "notifications":
         return <RomanticNotifications />;
       default:
         return <CoupleProfile />;
@@ -66,11 +72,9 @@ export default function Dashboard() {
         onNavigate={handleNavigate}
       />
 
-      <main className="p-6 pb-24">
+      <main className="p-6">
         {renderCurrentSection()}
       </main>
-
-      <BottomNavigation />
 
       <TransactionModal
         isOpen={isTransactionModalOpen}

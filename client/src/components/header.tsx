@@ -72,7 +72,24 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
                 Dashboard
               </DropdownMenuItem>
               
+              <DropdownMenuItem onClick={() => onNavigate('transactions')}>
+                <i className="fas fa-list mr-2"></i>
+                Transações
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem onClick={() => onNavigate('reports')}>
+                <i className="fas fa-chart-bar mr-2"></i>
+                Relatórios
+              </DropdownMenuItem>
+              
               <DropdownMenuItem onClick={() => onNavigate('profile')}>
+                <i className="fas fa-user mr-2"></i>
+                Perfil
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+              
+              <DropdownMenuItem onClick={() => onNavigate('coupleProfile')}>
                 <i className="fas fa-heart mr-2"></i>
                 Perfil do Casal
               </DropdownMenuItem>
@@ -102,11 +119,6 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
               <DropdownMenuItem onClick={() => onNavigate('health')}>
                 <i className="fas fa-heartbeat mr-2"></i>
                 Saúde Financeira
-              </DropdownMenuItem>
-              
-              <DropdownMenuItem onClick={() => onNavigate('transactions')}>
-                <i className="fas fa-exchange-alt mr-2"></i>
-                Transações Recentes
               </DropdownMenuItem>
               
               <DropdownMenuItem onClick={() => onNavigate('overview')}>
