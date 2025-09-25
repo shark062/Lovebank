@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { logout, deleteAccount } from "@/services/auth"; // Assuming these services exist
 
 const loginSchema = z.object({
   username: z.string().min(3, "Usuário deve ter pelo menos 3 caracteres"),
@@ -54,16 +53,36 @@ export default function AuthPage() {
   const onLogin = async (data: LoginForm) => {
     setIsLoading(true);
     try {
-      // Simular autenticação
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Erro no login");
+      }
+
+      // Salvar tokens no localStorage
+      localStorage.setItem("authToken", result.token);
+      localStorage.setItem("refreshToken", result.refreshToken);
+      localStorage.setItem("user", JSON.stringify(result.user));
+
       toast({
         title: "🎉 Bem-vindo ao Lovebank!",
-        description: "Login realizado com sucesso",
+        description: `Olá, ${result.user.name}! Login realizado com sucesso`,
       });
-    } catch (error) {
+
+      // Redirecionar para dashboard
+      window.location.href = "/";
+    } catch (error: any) {
       toast({
         title: "Erro no login",
-        description: "Verifique suas credenciais",
+        description: error.message || "Verifique suas credenciais",
         variant: "destructive",
       });
     } finally {
@@ -74,17 +93,38 @@ export default function AuthPage() {
   const onRegister = async (data: RegisterForm) => {
     setIsLoading(true);
     try {
-      // Simular registro
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Erro no cadastro");
+      }
+
+      // Salvar tokens no localStorage
+      localStorage.setItem("authToken", result.token);
+      localStorage.setItem("refreshToken", result.refreshToken);
+      localStorage.setItem("user", JSON.stringify(result.user));
+
       toast({
         title: "🚀 Conta criada com sucesso!",
-        description: "Seja bem-vindo à sua jornada financeira romântica",
+        description: `Bem-vindo ${result.user.name}! Sua jornada financeira romântica começou! 🎉`,
       });
-      setIsLogin(true);
-    } catch (error) {
+
+      // Redirecionar para dashboard
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 2000);
+    } catch (error: any) {
       toast({
         title: "Erro no cadastro",
-        description: "Tente novamente",
+        description: error.message || "Tente novamente",
         variant: "destructive",
       });
     } finally {
@@ -92,45 +132,6 @@ export default function AuthPage() {
     }
   };
 
-  const handleLogout = async () => {
-    setIsLoading(true);
-    try {
-      await logout(); // Chama a função de logout
-      toast({
-        title: "👋 Até logo!",
-        description: "Você saiu da sua conta com sucesso.",
-      });
-      // Redirecionar ou atualizar o estado da aplicação após logout
-    } catch (error) {
-      toast({
-        title: "Erro ao sair",
-        description: "Não foi possível sair da sua conta. Tente novamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDeleteAccount = async () => {
-    setIsLoading(true);
-    try {
-      await deleteAccount(); // Chama a função de exclusão de conta
-      toast({
-        title: "💔 Conta encerrada.",
-        description: "Sua conta foi excluída com sucesso. Sentiremos sua falta!",
-      });
-      // Redirecionar ou atualizar o estado da aplicação após exclusão
-    } catch (error) {
-      toast({
-        title: "Erro ao encerrar conta",
-        description: "Não foi possível excluir sua conta. Tente novamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative overflow-hidden">
@@ -445,31 +446,6 @@ export default function AuthPage() {
                 )}
               </AnimatePresence>
 
-              {/* Botão de Logout e Encerramento de Conta (visível apenas quando logado) */}
-              {!isLogin && ( // Este é um placeholder, a lógica real dependeria do estado de autenticação
-                <div className="mt-6 flex flex-col gap-3">
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button
-                      onClick={handleLogout}
-                      disabled={isLoading}
-                      className="w-full bg-gray-700 hover:bg-gray-800 text-white shadow-md transition-all duration-300 py-3 text-sm font-medium"
-                      data-testid="button-logout"
-                    >
-                      Sair da conta
-                    </Button>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button
-                      onClick={handleDeleteAccount}
-                      disabled={isLoading}
-                      className="w-full bg-red-600 hover:bg-red-700 text-white shadow-md transition-all duration-300 py-3 text-sm font-medium"
-                      data-testid="button-delete-account"
-                    >
-                      Encerrar conta
-                    </Button>
-                  </motion.div>
-                </div>
-              )}
             </div>
           </Card>
 

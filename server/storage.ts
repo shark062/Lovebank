@@ -1,9 +1,13 @@
 import { 
-  users, transactions, goals, sharedExpenses,
+  users, transactions, goals, userProfiles, sessions, achievements, bankConnections, notifications,
   type User, type InsertUser,
   type Transaction, type InsertTransaction,
   type Goal, type InsertGoal,
-  type SharedExpense, type InsertSharedExpense
+  type UserProfile, type InsertUserProfile,
+  type Session, type InsertSession,
+  type Achievement, type InsertAchievement,
+  type BankConnection, type InsertBankConnection,
+  type Notification, type InsertNotification
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
@@ -27,10 +31,31 @@ export interface IStorage {
   createGoal(insertGoal: InsertGoal): Promise<Goal>;
   updateGoal(id: string, updates: Partial<Goal>): Promise<Goal>;
   
-  // Shared Expense methods
-  getSharedExpensesByUserId(userId: string): Promise<SharedExpense[]>;
-  createSharedExpense(insertSharedExpense: InsertSharedExpense): Promise<SharedExpense>;
-  deleteSharedExpense(id: string): Promise<void>;
+  // User Profile methods
+  getUserProfile(userId: string): Promise<UserProfile | undefined>;
+  createUserProfile(insertProfile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(userId: string, updates: Partial<UserProfile>): Promise<UserProfile>;
+  
+  // Session methods
+  createSession(insertSession: InsertSession): Promise<Session>;
+  getSessionByToken(token: string): Promise<Session | undefined>;
+  getSessionByRefreshToken(refreshToken: string): Promise<Session | undefined>;
+  updateSession(id: string, updates: Partial<Session>): Promise<Session>;
+  deactivateSession(id: string): Promise<void>;
+  
+  // Achievement methods
+  getAchievementsByUserId(userId: string): Promise<Achievement[]>;
+  createAchievement(insertAchievement: InsertAchievement): Promise<Achievement>;
+  
+  // Bank Connection methods
+  getBankConnectionsByUserId(userId: string): Promise<BankConnection[]>;
+  createBankConnection(insertConnection: InsertBankConnection): Promise<BankConnection>;
+  updateBankConnection(id: string, updates: Partial<BankConnection>): Promise<BankConnection>;
+  
+  // Notification methods
+  getNotificationsByUserId(userId: string): Promise<Notification[]>;
+  createNotification(insertNotification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: string): Promise<void>;
   
   // Financial summary
   getFinancialSummary(userId: string): Promise<{
@@ -73,9 +98,13 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUser(id: string): Promise<void> {
     // Deletar dados relacionados primeiro (devido às foreign keys)
-    await db.delete(sharedExpenses).where(eq(sharedExpenses.userId, id));
+    await db.delete(notifications).where(eq(notifications.userId, id));
+    await db.delete(bankConnections).where(eq(bankConnections.userId, id));
+    await db.delete(sessions).where(eq(sessions.userId, id));
+    await db.delete(achievements).where(eq(achievements.userId, id));
     await db.delete(transactions).where(eq(transactions.userId, id));
     await db.delete(goals).where(eq(goals.userId, id));
+    await db.delete(userProfiles).where(eq(userProfiles.userId, id));
     
     // Deletar o usuário por último
     await db.delete(users).where(eq(users.id, id));
@@ -126,24 +155,138 @@ export class DatabaseStorage implements IStorage {
     return goal;
   }
 
-  async getSharedExpensesByUserId(userId: string): Promise<SharedExpense[]> {
+  // User Profile implementations
+  async getUserProfile(userId: string): Promise<UserProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId));
+    return profile || undefined;
+  }
+
+  async createUserProfile(insertProfile: InsertUserProfile): Promise<UserProfile> {
+    const [profile] = await db
+      .insert(userProfiles)
+      .values(insertProfile)
+      .returning();
+    return profile;
+  }
+
+  async updateUserProfile(userId: string, updates: Partial<UserProfile>): Promise<UserProfile> {
+    const [profile] = await db
+      .update(userProfiles)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(userProfiles.userId, userId))
+      .returning();
+    return profile;
+  }
+
+  // Session implementations
+  async createSession(insertSession: InsertSession): Promise<Session> {
+    const [session] = await db
+      .insert(sessions)
+      .values(insertSession)
+      .returning();
+    return session;
+  }
+
+  async getSessionByToken(token: string): Promise<Session | undefined> {
+    const [session] = await db
+      .select()
+      .from(sessions)
+      .where(and(eq(sessions.token, token), eq(sessions.isActive, true)));
+    return session || undefined;
+  }
+
+  async getSessionByRefreshToken(refreshToken: string): Promise<Session | undefined> {
+    const [session] = await db
+      .select()
+      .from(sessions)
+      .where(and(eq(sessions.refreshToken, refreshToken), eq(sessions.isActive, true)));
+    return session || undefined;
+  }
+
+  async updateSession(id: string, updates: Partial<Session>): Promise<Session> {
+    const [session] = await db
+      .update(sessions)
+      .set(updates)
+      .where(eq(sessions.id, id))
+      .returning();
+    return session;
+  }
+
+  async deactivateSession(id: string): Promise<void> {
+    await db
+      .update(sessions)
+      .set({ isActive: false })
+      .where(eq(sessions.id, id));
+  }
+
+  // Achievement implementations
+  async getAchievementsByUserId(userId: string): Promise<Achievement[]> {
     return await db
       .select()
-      .from(sharedExpenses)
-      .where(eq(sharedExpenses.userId, userId))
-      .orderBy(desc(sharedExpenses.createdAt));
+      .from(achievements)
+      .where(eq(achievements.userId, userId))
+      .orderBy(desc(achievements.unlockedAt));
   }
 
-  async createSharedExpense(insertSharedExpense: InsertSharedExpense): Promise<SharedExpense> {
-    const [expense] = await db
-      .insert(sharedExpenses)
-      .values(insertSharedExpense)
+  async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
+    const [achievement] = await db
+      .insert(achievements)
+      .values(insertAchievement)
       .returning();
-    return expense;
+    return achievement;
   }
 
-  async deleteSharedExpense(id: string): Promise<void> {
-    await db.delete(sharedExpenses).where(eq(sharedExpenses.id, id));
+  // Bank Connection implementations
+  async getBankConnectionsByUserId(userId: string): Promise<BankConnection[]> {
+    return await db
+      .select()
+      .from(bankConnections)
+      .where(and(eq(bankConnections.userId, userId), eq(bankConnections.isActive, true)))
+      .orderBy(desc(bankConnections.createdAt));
+  }
+
+  async createBankConnection(insertConnection: InsertBankConnection): Promise<BankConnection> {
+    const [connection] = await db
+      .insert(bankConnections)
+      .values(insertConnection)
+      .returning();
+    return connection;
+  }
+
+  async updateBankConnection(id: string, updates: Partial<BankConnection>): Promise<BankConnection> {
+    const [connection] = await db
+      .update(bankConnections)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(bankConnections.id, id))
+      .returning();
+    return connection;
+  }
+
+  // Notification implementations
+  async getNotificationsByUserId(userId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
+    const [notification] = await db
+      .insert(notifications)
+      .values(insertNotification)
+      .returning();
+    return notification;
+  }
+
+  async markNotificationAsRead(id: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
   }
 
   async getFinancialSummary(userId: string): Promise<{
