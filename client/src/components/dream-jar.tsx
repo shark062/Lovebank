@@ -37,10 +37,10 @@ export default function DreamJar() {
   const remaining = dream.target - dream.saved;
 
   return (
-    <Card className="mb-6">
+    <Card className="mb-6 border-2 border-black/10 shadow-lg">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center">
-          <i className="fas fa-star text-yellow-500 mr-2"></i>
+        <CardTitle className="text-lg flex items-center text-black">
+          <i className="fas fa-star text-yellow-500 mr-2 drop-shadow-sm"></i>
           Pote dos Sonhos
         </CardTitle>
       </CardHeader>

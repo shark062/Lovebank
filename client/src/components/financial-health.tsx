@@ -40,7 +40,7 @@ export default function FinancialHealth() {
         </button>
       </div>
       
-      <div className="bg-white rounded-lg p-6 shadow-lg border border-border">
+      <div className="bg-white rounded-lg p-6 shadow-lg border-2 border-black/10">
         {/* Circular Progress Chart */}
         <div className="flex flex-col items-center mb-6">
           <div className="relative w-48 h-48 mb-4">

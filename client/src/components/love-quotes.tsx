@@ -31,14 +31,14 @@ export default function LoveQuotes() {
   };
 
   return (
-    <Card className="mb-6 bg-white border-rose-200 shadow-md">
+    <Card className="mb-6 bg-white border-2 border-black/10 shadow-md">
       <CardContent className="p-4 text-center">
         <div className="flex items-center justify-center mb-2">
-          <i className="fas fa-quote-left text-rose-400 text-sm mr-2"></i>
-          <i className="fas fa-heart text-rose-500 text-xs pulse-gentle"></i>
-          <i className="fas fa-quote-right text-rose-400 text-sm ml-2"></i>
+          <i className="fas fa-quote-left text-rose-400 text-sm mr-2 drop-shadow-sm"></i>
+          <i className="fas fa-heart text-rose-500 text-xs pulse-gentle drop-shadow-sm"></i>
+          <i className="fas fa-quote-right text-rose-400 text-sm ml-2 drop-shadow-sm"></i>
         </div>
-        <p className="text-sm text-rose-700 italic font-medium leading-relaxed">
+        <p className="text-sm text-black italic font-medium leading-relaxed">
           {quotes[currentQuote]}
         </p>
         <div className="flex justify-between items-center mt-3">

@@ -101,12 +101,12 @@ export default function RecentTransactions() {
         </button>
       </div>
       
-      <div className="bg-card rounded-lg shadow-lg border border-border">
+      <div className="bg-card rounded-lg shadow-lg border-2 border-black/10">
         <div className="p-4">
           {transactions.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground" data-testid="text-no-transactions">
-              <i className="fas fa-receipt text-4xl mb-4 opacity-50"></i>
-              <p>Nenhuma transação encontrada</p>
+            <div className="text-center py-8 text-black/70" data-testid="text-no-transactions">
+              <i className="fas fa-receipt text-4xl mb-4 opacity-50 text-black/60"></i>
+              <p className="font-medium">Nenhuma transação encontrada</p>
               <p className="text-sm">Adicione sua primeira transação para começar</p>
             </div>
           ) : (

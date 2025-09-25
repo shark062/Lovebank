@@ -52,10 +52,10 @@ export default function CoupleProfile() {
   };
 
   return (
-    <Card className="mb-6 bg-gradient-to-r from-pink-50 to-purple-50 border-none shadow-lg">
+    <Card className="mb-6 bg-gradient-to-r from-pink-50 to-purple-50 border-2 border-black/10 shadow-lg">
       <CardHeader className="text-center pb-2">
         <div className="flex items-center justify-center space-x-2 mb-2">
-          <div className="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center">
+          <div className="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center border-2 border-black/20 shadow-md">
             <i className="fas fa-heart text-white text-xl"></i>
           </div>
         </div>
@@ -65,13 +65,13 @@ export default function CoupleProfile() {
       </CardHeader>
       <CardContent className="pt-0">
         <div className="grid grid-cols-2 gap-4 text-center">
-          <div className="bg-gray-50 rounded-lg p-3">
+          <div className="bg-gray-50 rounded-lg p-3 border border-black/10 shadow-sm">
             <div className="text-2xl font-bold text-primary">{calculateDaysTogether()}</div>
-            <div className="text-xs text-muted-foreground">Dias juntos</div>
+            <div className="text-xs text-black/70 font-medium">Dias juntos</div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-3">
+          <div className="bg-gray-50 rounded-lg p-3 border border-black/10 shadow-sm">
             <div className="text-2xl font-bold text-secondary">{getNextAnniversary()}</div>
-            <div className="text-xs text-muted-foreground">Dias para aniversário</div>
+            <div className="text-xs text-black/70 font-medium">Dias para aniversário</div>
           </div>
         </div>
 

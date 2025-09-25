@@ -63,7 +63,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="app-container max-w-md mx-auto bg-card min-h-screen shadow-2xl relative">
+    <div className="app-container max-w-md mx-auto bg-card min-h-screen shadow-2xl relative border-2 border-black/10">
       <Header
         onOpenSettings={() => setIsSettingsOpen(true)}
         onAddIncome={() => openTransactionModal("income")}
