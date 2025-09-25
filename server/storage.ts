@@ -1,8 +1,9 @@
 import { 
-  users, transactions, goals,
+  users, transactions, goals, sharedExpenses,
   type User, type InsertUser,
   type Transaction, type InsertTransaction,
-  type Goal, type InsertGoal
+  type Goal, type InsertGoal,
+  type SharedExpense, type InsertSharedExpense
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
@@ -24,6 +25,11 @@ export interface IStorage {
   getGoalsByUserId(userId: string): Promise<Goal[]>;
   createGoal(insertGoal: InsertGoal): Promise<Goal>;
   updateGoal(id: string, updates: Partial<Goal>): Promise<Goal>;
+  
+  // Shared Expense methods
+  getSharedExpensesByUserId(userId: string): Promise<SharedExpense[]>;
+  createSharedExpense(insertSharedExpense: InsertSharedExpense): Promise<SharedExpense>;
+  deleteSharedExpense(id: string): Promise<void>;
   
   // Financial summary
   getFinancialSummary(userId: string): Promise<{
@@ -107,6 +113,26 @@ export class DatabaseStorage implements IStorage {
       .where(eq(goals.id, id))
       .returning();
     return goal;
+  }
+
+  async getSharedExpensesByUserId(userId: string): Promise<SharedExpense[]> {
+    return await db
+      .select()
+      .from(sharedExpenses)
+      .where(eq(sharedExpenses.userId, userId))
+      .orderBy(desc(sharedExpenses.createdAt));
+  }
+
+  async createSharedExpense(insertSharedExpense: InsertSharedExpense): Promise<SharedExpense> {
+    const [expense] = await db
+      .insert(sharedExpenses)
+      .values(insertSharedExpense)
+      .returning();
+    return expense;
+  }
+
+  async deleteSharedExpense(id: string): Promise<void> {
+    await db.delete(sharedExpenses).where(eq(sharedExpenses.id, id));
   }
 
   async getFinancialSummary(userId: string): Promise<{

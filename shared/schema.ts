@@ -144,9 +144,24 @@ export const auditLogs = pgTable("audit_logs", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+export const sharedExpenses = pgTable("shared_expenses", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  category: text("category").notNull(),
+  description: text("description").notNull(),
+  partner1Amount: decimal("partner1_amount", { precision: 10, scale: 2 }).notNull(),
+  partner2Amount: decimal("partner2_amount", { precision: 10, scale: 2 }).notNull(),
+  partner1Name: text("partner1_name").notNull(),
+  partner2Name: text("partner2_name").notNull(),
+  icon: text("icon").default("fas fa-shopping-cart"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const usersRelations = relations(users, ({ many, one }) => ({
   transactions: many(transactions),
   goals: many(goals),
+  sharedExpenses: many(sharedExpenses),
   achievements: many(achievements),
   sessions: many(sessions),
   bankConnections: many(bankConnections),
@@ -206,6 +221,13 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   }),
 }));
 
+export const sharedExpensesRelations = relations(sharedExpenses, ({ one }) => ({
+  user: one(users, {
+    fields: [sharedExpenses.userId],
+    references: [users.id],
+  }),
+}));
+
 // Schemas de validação
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -249,6 +271,12 @@ export const insertGoalSchema = createInsertSchema(goals).omit({
   completedAt: true,
 });
 
+export const insertSharedExpenseSchema = createInsertSchema(sharedExpenses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertAchievementSchema = createInsertSchema(achievements).omit({
   id: true,
   unlockedAt: true,
@@ -285,6 +313,9 @@ export type Transaction = typeof transactions.$inferSelect;
 
 export type InsertGoal = z.infer<typeof insertGoalSchema>;
 export type Goal = typeof goals.$inferSelect;
+
+export type InsertSharedExpense = z.infer<typeof insertSharedExpenseSchema>;
+export type SharedExpense = typeof sharedExpenses.$inferSelect;
 
 export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 export type Achievement = typeof achievements.$inferSelect;

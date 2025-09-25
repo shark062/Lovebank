@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertTransactionSchema, insertGoalSchema } from "@shared/schema";
+import { insertTransactionSchema, insertGoalSchema, insertSharedExpenseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Transactions endpoints
@@ -72,12 +72,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shared expenses endpoints
+  app.get("/api/shared-expenses/:userId", async (req, res) => {
+    try {
+      const expenses = await storage.getSharedExpensesByUserId(req.params.userId);
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch shared expenses" });
+    }
+  });
+
+  app.post("/api/shared-expenses", async (req, res) => {
+    try {
+      const validatedData = insertSharedExpenseSchema.parse(req.body);
+      const expense = await storage.createSharedExpense(validatedData);
+      res.status(201).json(expense);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid shared expense data", error });
+    }
+  });
+
+  app.delete("/api/shared-expenses/:id", async (req, res) => {
+    try {
+      await storage.deleteSharedExpense(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete shared expense" });
+    }
+  });
+
   // Financial summary endpoints
   app.get("/api/financial-summary/:userId", async (req, res) => {
     try {
       const summary = await storage.getFinancialSummary(req.params.userId);
       res.json(summary);
     } catch (error) {
+      console.error("Financial summary error:", error);
       res.status(500).json({ message: "Failed to fetch financial summary" });
     }
   });
