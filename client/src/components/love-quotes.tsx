@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -31,44 +30,47 @@ export default function LoveQuotes() {
   };
 
   return (
-    <Card className="mb-6 bg-white border-2 border-black/10 shadow-md">
-      <CardContent className="p-4 text-center">
-        <div className="flex items-center justify-center mb-2">
-          <i className="fas fa-quote-left text-rose-400 text-sm mr-2 drop-shadow-sm"></i>
-          <i className="fas fa-heart text-rose-500 text-xs pulse-gentle drop-shadow-sm"></i>
-          <i className="fas fa-quote-right text-rose-400 text-sm ml-2 drop-shadow-sm"></i>
+    <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift relative overflow-hidden">
+      <div className="floating-decoration" style={{ top: '20%', left: '10%', width: '15px', height: '15px', animationDelay: '1s' }} />
+      <div className="floating-decoration" style={{ bottom: '20%', right: '15%', width: '12px', height: '12px', animationDelay: '3s' }} />
+
+      <CardContent className="p-4 text-center relative z-10">
+        <div className="flex items-center justify-center mb-3">
+          <i className="fas fa-quote-left text-white/60 text-sm mr-2"></i>
+          <i className="fas fa-heart text-white logo-pulse text-lg"></i>
+          <i className="fas fa-quote-right text-white/60 text-sm ml-2"></i>
         </div>
-        <p className="text-sm text-black italic font-medium leading-relaxed">
+        <p className="text-sm text-white italic font-medium leading-relaxed fade-in">
           {quotes[currentQuote]}
         </p>
-        <div className="flex justify-between items-center mt-3">
+        <div className="flex justify-between items-center mt-4">
           <button 
             onClick={prevQuote}
-            className="p-1 hover:bg-rose-100 rounded-full transition-colors"
+            className="p-2 hover:bg-white/10 rounded-full transition-all hover-lift border border-black/10"
             aria-label="Frase anterior"
           >
-            <i className="fas fa-chevron-left text-rose-400 text-xs"></i>
+            <i className="fas fa-chevron-left text-white/80 text-xs"></i>
           </button>
-          
-          <div className="flex space-x-1">
+
+          <div className="flex space-x-2">
             {quotes.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentQuote(index)}
-                className={`w-2 h-2 rounded-full transition-colors duration-300 hover:scale-110 ${
-                  index === currentQuote ? 'bg-rose-500' : 'bg-rose-200'
+                className={`w-2 h-2 rounded-full transition-all duration-300 hover:scale-125 border border-black/20 ${
+                  index === currentQuote ? 'bg-white shadow-lg' : 'bg-white/30'
                 }`}
                 aria-label={`Ir para frase ${index + 1}`}
               />
             ))}
           </div>
-          
+
           <button 
             onClick={nextQuote}
-            className="p-1 hover:bg-rose-100 rounded-full transition-colors"
+            className="p-2 hover:bg-white/10 rounded-full transition-all hover-lift border border-black/10"
             aria-label="Próxima frase"
           >
-            <i className="fas fa-chevron-right text-rose-400 text-xs"></i>
+            <i className="fas fa-chevron-right text-white/80 text-xs"></i>
           </button>
         </div>
       </CardContent>

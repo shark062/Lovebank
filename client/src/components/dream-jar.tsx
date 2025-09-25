@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,24 +36,27 @@ export default function DreamJar() {
   const remaining = dream.target - dream.saved;
 
   return (
-    <Card className="mb-6 border-2 border-black/10 shadow-lg">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center text-black">
-          <i className="fas fa-star text-yellow-500 mr-2 drop-shadow-sm"></i>
+    <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift relative overflow-hidden">
+      <div className="floating-decoration" style={{ top: '15%', right: '10%', width: '18px', height: '18px', animationDelay: '0.5s' }} />
+      <div className="floating-decoration" style={{ bottom: '25%', left: '8%', width: '22px', height: '22px', animationDelay: '2.5s' }} />
+
+      <CardHeader className="pb-3 relative z-10">
+        <CardTitle className="text-lg flex items-center text-white">
+          <i className="fas fa-star text-yellow-300 mr-2 logo-pulse"></i>
           Pote dos Sonhos
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative z-10">
         {/* Dream Selection */}
         <div className="flex space-x-2 mb-4 overflow-x-auto">
           {dreams.map((dreamItem, index) => (
             <button
               key={dreamItem.id}
               onClick={() => setSelectedDream(index)}
-              className={`flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              className={`flex-shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-all hover-lift border border-black/10 ${
                 selectedDream === index
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  ? 'btn-primary text-white shadow-lg'
+                  : 'glass-card text-white/80 hover:bg-white/10'
               }`}
             >
               <i className={`${dreamItem.icon} mr-1`}></i>
@@ -65,59 +67,58 @@ export default function DreamJar() {
 
         {/* Selected Dream Details */}
         <div className="text-center">
-          <div className={`w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-r ${dream.color} flex items-center justify-center`}>
+          <div className={`w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-r ${dream.color} flex items-center justify-center logo-pulse shadow-2xl border-2 border-black/10`}>
             <i className={`${dream.icon} text-white text-2xl`}></i>
           </div>
 
-          <h3 className="font-semibold text-lg mb-2">{dream.title}</h3>
-          
-          <div className="bg-muted rounded-lg p-3 mb-4">
+          <h3 className="font-semibold text-lg mb-2 text-white">{dream.title}</h3>
+
+          <div className="glass-card rounded-2xl p-4 mb-4 border border-white/20">
             <div className="flex justify-between text-sm mb-2">
-              <span>Economizado</span>
-              <span className="font-medium">R$ {dream.saved.toLocaleString()}</span>
+              <span className="text-white/80">Economizado</span>
+              <span className="font-medium text-white">R$ {dream.saved.toLocaleString()}</span>
             </div>
-            <div className="w-full bg-background rounded-full h-3 mb-2">
+            <div className="w-full bg-white/20 rounded-full h-3 mb-2 border border-black/10">
               <div 
-                className={`h-3 rounded-full bg-gradient-to-r ${dream.color} transition-all duration-500`}
+                className={`h-3 rounded-full bg-gradient-to-r ${dream.color} transition-all duration-500 shadow-lg`}
                 style={{ width: `${Math.min(progress, 100)}%` }}
               ></div>
             </div>
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-xs text-white/70">
               <span>{progress.toFixed(1)}% concluído</span>
               <span>Meta: R$ {dream.target.toLocaleString()}</span>
             </div>
           </div>
 
-          <div className="bg-accent rounded-lg p-3 mb-4">
-            <div className="text-sm text-accent-foreground">
+          <div className="glass-card rounded-2xl p-3 mb-4 border border-white/20">
+            <div className="text-sm text-white">
               <strong>Faltam R$ {remaining.toLocaleString()}</strong>
             </div>
-            <div className="text-xs text-accent-foreground/70">
+            <div className="text-xs text-white/70">
               Economizando R$ 500/mês = {Math.ceil(remaining / 500)} meses restantes
             </div>
           </div>
 
           <div className="flex space-x-2">
-            <Button className="flex-1" size="sm">
+            <Button className="flex-1 btn-primary shadow-lg border border-black/10" size="sm">
               <i className="fas fa-plus mr-2"></i>
               Adicionar R$
             </Button>
-            <Button variant="outline" size="sm">
+            <Button className="glass-card text-white hover:bg-white/10 border border-white/20" size="sm">
               <i className="fas fa-chart-line"></i>
             </Button>
           </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="mt-4 pt-3 border-t border-border">
-          <div className="text-xs text-muted-foreground text-center mb-2">Adicição rápida</div>
+        <div className="mt-4 pt-3 border-t border-white/20">
+          <div className="text-xs text-white/70 text-center mb-2">Adicição rápida</div>
           <div className="flex space-x-2">
             {[50, 100, 250, 500].map((amount) => (
               <Button
                 key={amount}
-                variant="outline"
+                className="flex-1 text-xs glass-card text-white hover:bg-white/10 border border-white/20"
                 size="sm"
-                className="flex-1 text-xs"
               >
                 R$ {amount}
               </Button>

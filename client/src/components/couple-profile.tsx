@@ -52,40 +52,40 @@ export default function CoupleProfile() {
   };
 
   return (
-    <Card className="mb-6 bg-gradient-to-r from-pink-50 to-purple-50 border-2 border-black/10 shadow-lg">
-      <CardHeader className="text-center pb-2">
+    <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift">
+      <CardHeader className="text-center pb-2 relative">
+        <div className="floating-decoration" style={{ top: '10%', right: '15%', width: '20px', height: '20px', animationDelay: '2s' }} />
         <div className="flex items-center justify-center space-x-2 mb-2">
-          <div className="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center border-2 border-black/20 shadow-md">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center logo-pulse" style={{ background: 'var(--gradient-primary)' }}>
             <i className="fas fa-heart text-white text-xl"></i>
           </div>
         </div>
-        <CardTitle className="text-lg text-primary">
+        <CardTitle className="text-lg text-white">
           {coupleData.partner1} & {coupleData.partner2}
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-0">
-        <div className="grid grid-cols-2 gap-4 text-center">
-          <div className="bg-gray-50 rounded-lg p-3 border border-black/10 shadow-sm">
-            <div className="text-2xl font-bold text-primary">{calculateDaysTogether()}</div>
-            <div className="text-xs text-black/70 font-medium">Dias juntos</div>
+      <CardContent className="pt-0 relative">
+        <div className="grid grid-cols-2 gap-4 text-center mb-4">
+          <div className="glass-card rounded-2xl p-4 border border-white/20">
+            <div className="text-2xl font-bold text-white">{calculateDaysTogether()}</div>
+            <div className="text-xs text-white/80">Dias juntos</div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-3 border border-black/10 shadow-sm">
-            <div className="text-2xl font-bold text-secondary">{getNextAnniversary()}</div>
-            <div className="text-xs text-black/70 font-medium">Dias para aniversário</div>
+          <div className="glass-card rounded-2xl p-4 border border-white/20">
+            <div className="text-2xl font-bold text-white">{getNextAnniversary()}</div>
+            <div className="text-xs text-white/80">Dias para aniversário</div>
           </div>
         </div>
 
         {coupleData.bio && (
-          <div className="mt-3 text-center">
-            <p className="text-xs text-muted-foreground italic">{coupleData.bio}</p>
+          <div className="mt-3 text-center glass-card rounded-xl p-3 border border-white/20">
+            <p className="text-sm text-white/90 italic">{coupleData.bio}</p>
           </div>
         )}
 
         <div className="mt-4 text-center">
           <Button 
-            variant="outline" 
-            size="sm" 
-            className="text-xs"
+            className="btn-primary text-sm border border-black/10 shadow-lg" 
+            size="sm"
             onClick={() => setIsEditModalOpen(true)}
           >
             <i className="fas fa-edit mr-2"></i>

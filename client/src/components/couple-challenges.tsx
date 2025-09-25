@@ -52,28 +52,29 @@ export default function CoupleChallenge() {
   const isCompleted = completedChallenges.includes(challenge.id);
 
   return (
-    <Card className="mb-6">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center">
-          <i className="fas fa-trophy text-yellow-500 mr-2"></i>
+    <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift relative overflow-hidden">
+      <div className="floating-decoration" style={{ top: '10%', left: '15%', width: '25px', height: '25px', animationDelay: '1.5s' }} />
+      <div className="floating-decoration" style={{ bottom: '15%', right: '12%', width: '18px', height: '18px', animationDelay: '3.5s' }} />
+      
+      <CardHeader className="pb-3 relative z-10">
+        <CardTitle className="text-lg flex items-center text-white">
+          <i className="fas fa-trophy text-yellow-300 mr-2 logo-pulse"></i>
           Desafio do Casal
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative z-10">
         <div className="text-center">
-          <div className={`w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center ${
-            isCompleted ? 'bg-green-100' : 'bg-primary/10'
+          <div className={`w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center border-2 border-black/10 shadow-2xl ${
+            isCompleted ? 'bg-gradient-to-r from-green-400 to-green-600' : 'bg-gradient-to-r from-pink-500 to-purple-600'
           }`}>
-            <i className={`${challenge.icon} text-2xl ${
-              isCompleted ? 'text-green-600' : 'text-primary'
-            }`}></i>
+            <i className={`${challenge.icon} text-2xl text-white`}></i>
           </div>
           
-          <h3 className="font-semibold text-foreground mb-2">{challenge.title}</h3>
-          <p className="text-sm text-muted-foreground mb-3">{challenge.description}</p>
+          <h3 className="font-semibold text-white mb-2">{challenge.title}</h3>
+          <p className="text-sm text-white/80 mb-3">{challenge.description}</p>
           
-          <div className="bg-accent rounded-lg p-2 mb-4">
-            <span className="text-sm font-medium text-accent-foreground">
+          <div className="glass-card rounded-xl p-3 mb-4 border border-white/20">
+            <span className="text-sm font-medium text-white">
               🎁 {challenge.reward}
             </span>
           </div>
@@ -82,14 +83,14 @@ export default function CoupleChallenge() {
             {!isCompleted ? (
               <Button 
                 onClick={() => handleCompleteChallenge(challenge.id)}
-                className="flex-1"
+                className="flex-1 btn-primary shadow-lg border border-black/10"
                 size="sm"
               >
                 <i className="fas fa-check mr-2"></i>
                 Completar
               </Button>
             ) : (
-              <div className="flex-1 bg-green-100 text-green-700 rounded-md py-2 px-3 text-sm font-medium">
+              <div className="flex-1 bg-gradient-to-r from-green-400 to-green-600 text-white rounded-xl py-2 px-3 text-sm font-medium shadow-lg border border-black/10">
                 <i className="fas fa-check-circle mr-2"></i>
                 Concluído!
               </div>
@@ -97,7 +98,7 @@ export default function CoupleChallenge() {
             
             <Button 
               onClick={nextChallenge}
-              variant="outline"
+              className="glass-card text-white hover:bg-white/10 border border-white/20"
               size="sm"
             >
               <i className="fas fa-arrow-right"></i>
@@ -105,14 +106,14 @@ export default function CoupleChallenge() {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-border">
+        <div className="mt-4 pt-3 border-t border-white/20">
           <div className="text-center">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-white/70">
               Desafios concluídos: {completedChallenges.length}/{challenges.length}
             </span>
-            <div className="w-full bg-muted rounded-full h-2 mt-1">
+            <div className="w-full bg-white/20 rounded-full h-2 mt-1 border border-black/10">
               <div 
-                className="bg-primary h-2 rounded-full transition-all duration-300"
+                className="bg-gradient-to-r from-pink-500 to-purple-600 h-2 rounded-full transition-all duration-300 shadow-lg"
                 style={{ width: `${(completedChallenges.length / challenges.length) * 100}%` }}
               ></div>
             </div>

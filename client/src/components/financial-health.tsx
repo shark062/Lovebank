@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
@@ -39,8 +38,11 @@ export default function FinancialHealth() {
           Ver detalhes
         </button>
       </div>
-      
-      <div className="bg-white rounded-lg p-6 shadow-lg border-2 border-black/10">
+
+      <div className="glass-card rounded-2xl p-6 shadow-2xl border border-white/20 relative overflow-hidden">
+        <div className="floating-decoration" style={{ top: '20%', right: '15%', width: '20px', height: '20px', animationDelay: '1s' }} />
+        <div className="floating-decoration" style={{ bottom: '25%', left: '12%', width: '15px', height: '15px', animationDelay: '4s' }} />
+
         {/* Circular Progress Chart */}
         <div className="flex flex-col items-center mb-6">
           <div className="relative w-48 h-48 mb-4">
@@ -68,7 +70,7 @@ export default function FinancialHealth() {
                 className="transition-all duration-1000 ease-out"
               />
             </svg>
-            
+
             {/* Center content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <div className="text-2xl font-bold text-gray-900" data-testid="text-health-score">
