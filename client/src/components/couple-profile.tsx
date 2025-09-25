@@ -5,12 +5,12 @@ import EditProfileModal from "./edit-profile-modal";
 
 export default function CoupleProfile() {
   const [coupleData, setCoupleData] = useState({
-    partner1: "Maria",
-    partner2: "João",
-    relationshipStart: "2020-02-14",
-    anniversary: "2022-06-15",
+    partner1: "Pessoa 1",
+    partner2: "Pessoa 2",
+    relationshipStart: new Date().toISOString().split('T')[0],
+    anniversary: new Date().toISOString().split('T')[0],
     photo: "/couple-photo.jpg",
-    bio: "Um casal apaixonado construindo o futuro juntos! 💕"
+    bio: ""
   });
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);

@@ -3,13 +3,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export default function DreamJar() {
-  const [dreams, setDreams] = useState([]);
+  const [dreams] = useState([
+    {
+      id: 1,
+      title: "Primeiro Sonho",
+      target: 1000,
+      saved: 0,
+      icon: "fas fa-star",
+      color: "from-pink-400 to-red-400"
+    }
+  ]);
 
   const [selectedDream, setSelectedDream] = useState(0);
-  
+
   // Handle the case where dreams array is empty
   const dream = dreams.length > 0 ? dreams[selectedDream] : null;
-  
+
   let progress = 0;
   let remaining = 0;
   let dreamColor = "from-gray-400 to-gray-600"; // Default color for empty state

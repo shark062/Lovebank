@@ -20,43 +20,43 @@ export interface IStorage {
   createUser(insertUser: InsertUser): Promise<User>;
   updateUserSettings(id: string, settings: Partial<User>): Promise<User>;
   deleteUser(id: string): Promise<void>;
-  
+
   // Transaction methods
   getTransactionsByUserId(userId: string): Promise<Transaction[]>;
   createTransaction(insertTransaction: InsertTransaction): Promise<Transaction>;
   deleteTransaction(id: string): Promise<void>;
-  
+
   // Goal methods
   getGoalsByUserId(userId: string): Promise<Goal[]>;
   createGoal(insertGoal: InsertGoal): Promise<Goal>;
   updateGoal(id: string, updates: Partial<Goal>): Promise<Goal>;
-  
+
   // User Profile methods
   getUserProfile(userId: string): Promise<UserProfile | undefined>;
   createUserProfile(insertProfile: InsertUserProfile): Promise<UserProfile>;
   updateUserProfile(userId: string, updates: Partial<UserProfile>): Promise<UserProfile>;
-  
+
   // Session methods
   createSession(insertSession: InsertSession): Promise<Session>;
   getSessionByToken(token: string): Promise<Session | undefined>;
   getSessionByRefreshToken(refreshToken: string): Promise<Session | undefined>;
   updateSession(id: string, updates: Partial<Session>): Promise<Session>;
   deactivateSession(id: string): Promise<void>;
-  
+
   // Achievement methods
   getAchievementsByUserId(userId: string): Promise<Achievement[]>;
   createAchievement(insertAchievement: InsertAchievement): Promise<Achievement>;
-  
+
   // Bank Connection methods
   getBankConnectionsByUserId(userId: string): Promise<BankConnection[]>;
   createBankConnection(insertConnection: InsertBankConnection): Promise<BankConnection>;
   updateBankConnection(id: string, updates: Partial<BankConnection>): Promise<BankConnection>;
-  
+
   // Notification methods
   getNotificationsByUserId(userId: string): Promise<Notification[]>;
   createNotification(insertNotification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: string): Promise<void>;
-  
+
   // Financial summary
   getFinancialSummary(userId: string): Promise<{
     totalBalance: number;
@@ -105,7 +105,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(transactions).where(eq(transactions.userId, id));
     await db.delete(goals).where(eq(goals.userId, id));
     await db.delete(userProfiles).where(eq(userProfiles.userId, id));
-    
+
     // Deletar o usuário por último
     await db.delete(users).where(eq(users.id, id));
   }
@@ -313,7 +313,7 @@ export class DatabaseStorage implements IStorage {
     // Calculate totals
     let totalIncome = 0;
     let totalExpenses = 0;
-    
+
     recentTransactions.forEach(transaction => {
       const amount = parseFloat(transaction.amount);
       if (transaction.type === 'income') {
@@ -324,7 +324,7 @@ export class DatabaseStorage implements IStorage {
     });
 
     const totalBalance = totalIncome - totalExpenses;
-    
+
     // Calcula a saúde financeira considerando casos especiais
     let healthScore = 0;
     if (totalIncome === 0 && totalExpenses === 0) {
@@ -341,7 +341,7 @@ export class DatabaseStorage implements IStorage {
       // Renda negativa (caso improvável)
       healthScore = 0;
     }
-    
+
     let healthStatus = "Crítica";
     if (healthScore >= 80) healthStatus = "Excelente";
     else if (healthScore >= 60) healthStatus = "Muito Boa";
