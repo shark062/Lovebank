@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -38,107 +39,107 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
   };
 
   return (
-    <header className="gradient-bg text-primary-foreground p-6 rounded-b-lg relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-4 left-4 w-8 h-8 bg-white rounded-full"></div>
-        <div className="absolute top-12 right-8 w-4 h-4 bg-white rounded-full"></div>
-        <div className="absolute bottom-8 left-12 w-6 h-6 bg-white rounded-full"></div>
-        <div className="absolute bottom-4 right-4 w-3 h-3 bg-white rounded-full"></div>
-      </div>
+    <header className="glass-card text-white p-6 m-4 rounded-3xl relative overflow-hidden hover-lift">
+      {/* Background decorative elements */}
+      <div className="floating-decoration" style={{ top: '15%', left: '8%', width: '30px', height: '30px', animationDelay: '0s' }} />
+      <div className="floating-decoration" style={{ top: '25%', right: '12%', width: '20px', height: '20px', animationDelay: '3s' }} />
+      <div className="floating-decoration" style={{ bottom: '20%', left: '15%', width: '25px', height: '25px', animationDelay: '1.5s' }} />
+      <div className="floating-decoration" style={{ bottom: '15%', right: '8%', width: '15px', height: '15px', animationDelay: '4s' }} />
 
       <div className="relative z-10">
         {/* Header Top */}
         <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center space-x-2">
-            <i className="fas fa-heart text-2xl pulse-gentle"></i>
-            <h1 className="text-xl font-bold">LoveBank</h1>
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center logo-pulse" style={{ background: 'var(--gradient-secondary)' }}>
+              <i className="fas fa-heart text-xl"></i>
+            </div>
+            <h1 className="text-2xl font-bold text-gradient">LoveBank</h1>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button 
-                className="p-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors" 
+                className="p-3 rounded-full glass-card hover-lift transition-colors" 
                 data-testid="button-menu"
               >
                 <i className="fas fa-bars text-lg"></i>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>Menu Principal</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+            <DropdownMenuContent align="end" className="w-56 glass-card border-white/20">
+              <DropdownMenuLabel className="text-white">Menu Principal</DropdownMenuLabel>
+              <DropdownMenuSeparator className="bg-white/20" />
               
-              <DropdownMenuItem onClick={() => onNavigate('dashboard')}>
+              <DropdownMenuItem onClick={() => onNavigate('dashboard')} className="text-white hover:bg-white/10">
                 <i className="fas fa-home mr-2"></i>
                 Dashboard
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('transactions')}>
+              <DropdownMenuItem onClick={() => onNavigate('transactions')} className="text-white hover:bg-white/10">
                 <i className="fas fa-list mr-2"></i>
                 Transações
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('reports')}>
+              <DropdownMenuItem onClick={() => onNavigate('reports')} className="text-white hover:bg-white/10">
                 <i className="fas fa-chart-bar mr-2"></i>
                 Relatórios
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('profile')}>
+              <DropdownMenuItem onClick={() => onNavigate('profile')} className="text-white hover:bg-white/10">
                 <i className="fas fa-user mr-2"></i>
                 Perfil
               </DropdownMenuItem>
               
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white/20" />
               
-              <DropdownMenuItem onClick={() => onNavigate('coupleProfile')}>
+              <DropdownMenuItem onClick={() => onNavigate('coupleProfile')} className="text-white hover:bg-white/10">
                 <i className="fas fa-heart mr-2"></i>
                 Perfil do Casal
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('quotes')}>
+              <DropdownMenuItem onClick={() => onNavigate('quotes')} className="text-white hover:bg-white/10">
                 <i className="fas fa-quote-left mr-2"></i>
                 Frases de Amor
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('dreams')}>
+              <DropdownMenuItem onClick={() => onNavigate('dreams')} className="text-white hover:bg-white/10">
                 <i className="fas fa-star mr-2"></i>
                 Pote dos Sonhos
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('challenges')}>
+              <DropdownMenuItem onClick={() => onNavigate('challenges')} className="text-white hover:bg-white/10">
                 <i className="fas fa-trophy mr-2"></i>
                 Desafios do Casal
               </DropdownMenuItem>
               
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white/20" />
               
-              <DropdownMenuItem onClick={() => onNavigate('expenses')}>
+              <DropdownMenuItem onClick={() => onNavigate('expenses')} className="text-white hover:bg-white/10">
                 <i className="fas fa-receipt mr-2"></i>
                 Gastos Compartilhados
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('health')}>
+              <DropdownMenuItem onClick={() => onNavigate('health')} className="text-white hover:bg-white/10">
                 <i className="fas fa-heartbeat mr-2"></i>
                 Saúde Financeira
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('overview')}>
+              <DropdownMenuItem onClick={() => onNavigate('overview')} className="text-white hover:bg-white/10">
                 <i className="fas fa-chart-line mr-2"></i>
                 Visão Mensal
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={() => onNavigate('goals')}>
+              <DropdownMenuItem onClick={() => onNavigate('goals')} className="text-white hover:bg-white/10">
                 <i className="fas fa-bullseye mr-2"></i>
                 Metas
               </DropdownMenuItem>
               
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white/20" />
               
-              <DropdownMenuItem onClick={() => onNavigate('notifications')}>
+              <DropdownMenuItem onClick={() => onNavigate('notifications')} className="text-white hover:bg-white/10">
                 <i className="fas fa-bell mr-2"></i>
                 Notificações Românticas
               </DropdownMenuItem>
               
-              <DropdownMenuItem onClick={onOpenSettings}>
+              <DropdownMenuItem onClick={onOpenSettings} className="text-white hover:bg-white/10">
                 <i className="fas fa-cog mr-2"></i>
                 Configurações
               </DropdownMenuItem>
@@ -150,16 +151,16 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
         <div className="text-center mb-6">
           <p className="text-sm opacity-90 mb-2">Saldo Total do Casal</p>
           <div 
-            className="flex items-center justify-center space-x-3 cursor-pointer" 
+            className="flex items-center justify-center space-x-3 cursor-pointer hover-lift" 
             onClick={toggleBalanceVisibility}
             data-testid="button-toggle-balance"
           >
             {balanceVisible ? (
-              <span className="text-3xl font-bold" data-testid="text-balance">
+              <span className="text-4xl font-bold text-white" data-testid="text-balance">
                 {summary ? formatCurrency(summary.totalBalance) : formatCurrency(5247.89)}
               </span>
             ) : (
-              <div className="text-3xl font-bold balance-hidden" data-testid="text-balance-hidden">
+              <div className="text-4xl font-bold balance-hidden text-white" data-testid="text-balance-hidden">
                 ••••••
               </div>
             )}
@@ -170,28 +171,28 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
         {/* Quick Actions */}
         <div className="flex justify-around space-x-4">
           <button 
-            className="flex flex-col items-center p-3 rounded-lg bg-white/20 hover:bg-white/30 transition-all hover:-translate-y-1 flex-1" 
+            className="flex flex-col items-center p-4 rounded-2xl glass-card hover-lift transition-all flex-1" 
             onClick={onAddIncome}
             data-testid="button-add-income"
           >
-            <i className="fas fa-plus-circle text-xl mb-1"></i>
-            <span className="text-xs font-medium">Adicionar</span>
+            <i className="fas fa-plus-circle text-2xl mb-2"></i>
+            <span className="text-sm font-medium">Adicionar</span>
           </button>
           <button 
-            className="flex flex-col items-center p-3 rounded-lg bg-white/20 hover:bg-white/30 transition-all hover:-translate-y-1 flex-1" 
+            className="flex flex-col items-center p-4 rounded-2xl glass-card hover-lift transition-all flex-1" 
             onClick={onAddExpense}
             data-testid="button-add-expense"
           >
-            <i className="fas fa-minus-circle text-xl mb-1"></i>
-            <span className="text-xs font-medium">Gastar</span>
+            <i className="fas fa-minus-circle text-2xl mb-2"></i>
+            <span className="text-sm font-medium">Gastar</span>
           </button>
           <button 
-            className="flex flex-col items-center p-3 rounded-lg bg-white/20 hover:bg-white/30 transition-all hover:-translate-y-1 flex-1" 
+            className="flex flex-col items-center p-4 rounded-2xl glass-card hover-lift transition-all flex-1" 
             onClick={onTransfer}
             data-testid="button-transfer"
           >
-            <i className="fas fa-exchange-alt text-xl mb-1"></i>
-            <span className="text-xs font-medium">Transferir</span>
+            <i className="fas fa-exchange-alt text-2xl mb-2"></i>
+            <span className="text-sm font-medium">Transferir</span>
           </button>
         </div>
       </div>
