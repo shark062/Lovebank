@@ -38,15 +38,20 @@ export default function CoupleProfile() {
   };
 
   const getNextAnniversary = () => {
+    if (!coupleData.anniversary) return 0;
     const anniversary = new Date(coupleData.anniversary);
-    const currentYear = new Date().getFullYear();
-    anniversary.setFullYear(currentYear);
+    const today = new Date();
+    const thisYear = today.getFullYear();
 
-    if (anniversary < new Date()) {
-      anniversary.setFullYear(currentYear + 1);
+    // Definir a data do aniversário para este ano
+    const nextAnniversary = new Date(thisYear, anniversary.getMonth(), anniversary.getDate());
+
+    // Se já passou este ano, usar o próximo ano
+    if (nextAnniversary < today) {
+      nextAnniversary.setFullYear(thisYear + 1);
     }
 
-    const diffTime = anniversary.getTime() - new Date().getTime();
+    const diffTime = Math.abs(nextAnniversary.getTime() - today.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
   };
@@ -77,8 +82,10 @@ export default function CoupleProfile() {
         </div>
 
         {coupleData.bio && (
-          <div className="mt-3 text-center glass-card rounded-xl p-3 border border-white/20">
-            <p className="text-sm text-white/90 italic">{coupleData.bio}</p>
+          <div className="text-center">
+            <p className="text-sm text-white/90 italic leading-relaxed">
+              "{coupleData.bio}"
+            </p>
           </div>
         )}
 

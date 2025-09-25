@@ -108,10 +108,9 @@ export default function RecentTransactions() {
           <div className="floating-decoration" style={{ top: '10%', left: '8%', width: '15px', height: '15px', animationDelay: '2s' }} />
           <div className="p-4 relative z-10">
             {transactions.length === 0 ? (
-              <div className="text-center py-8 text-white/70" data-testid="text-no-transactions">
-                <i className="fas fa-receipt text-4xl mb-4 opacity-50"></i>
-                <p>Nenhuma transação encontrada</p>
-                <p className="text-sm">Adicione sua primeira transação para começar</p>
+              <div className="text-center py-8">
+                <i className="fas fa-exchange-alt text-4xl text-white/30 mb-4"></i>
+                <p className="text-white/60">Adicione suas primeiras transações para começar a acompanhar suas finanças</p>
               </div>
             ) : (
               <div className="space-y-4 max-h-72 overflow-y-auto transaction-scroll">
