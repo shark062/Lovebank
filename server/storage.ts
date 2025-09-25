@@ -15,6 +15,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(insertUser: InsertUser): Promise<User>;
   updateUserSettings(id: string, settings: Partial<User>): Promise<User>;
+  deleteUser(id: string): Promise<void>;
   
   // Transaction methods
   getTransactionsByUserId(userId: string): Promise<Transaction[]>;
@@ -68,6 +69,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user;
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    // Deletar dados relacionados primeiro (devido às foreign keys)
+    await db.delete(sharedExpenses).where(eq(sharedExpenses.userId, id));
+    await db.delete(transactions).where(eq(transactions.userId, id));
+    await db.delete(goals).where(eq(goals.userId, id));
+    
+    // Deletar o usuário por último
+    await db.delete(users).where(eq(users.id, id));
   }
 
   async getTransactionsByUserId(userId: string): Promise<Transaction[]> {

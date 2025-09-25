@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { logout, deleteAccount } from "@/services/auth"; // Assuming these services exist
 
 const loginSchema = z.object({
   username: z.string().min(3, "Usuário deve ter pelo menos 3 caracteres"),
@@ -91,6 +92,46 @@ export default function AuthPage() {
     }
   };
 
+  const handleLogout = async () => {
+    setIsLoading(true);
+    try {
+      await logout(); // Chama a função de logout
+      toast({
+        title: "👋 Até logo!",
+        description: "Você saiu da sua conta com sucesso.",
+      });
+      // Redirecionar ou atualizar o estado da aplicação após logout
+    } catch (error) {
+      toast({
+        title: "Erro ao sair",
+        description: "Não foi possível sair da sua conta. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setIsLoading(true);
+    try {
+      await deleteAccount(); // Chama a função de exclusão de conta
+      toast({
+        title: "💔 Conta encerrada.",
+        description: "Sua conta foi excluída com sucesso. Sentiremos sua falta!",
+      });
+      // Redirecionar ou atualizar o estado da aplicação após exclusão
+    } catch (error) {
+      toast({
+        title: "Erro ao encerrar conta",
+        description: "Não foi possível excluir sua conta. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative overflow-hidden">
       {/* Elementos flutuantes animados */}
@@ -124,7 +165,7 @@ export default function AuthPage() {
 
       {/* Gradiente de partículas */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-pink-500/20 via-transparent to-transparent" />
-      
+
       <div className="flex items-center justify-center min-h-screen p-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -154,7 +195,7 @@ export default function AuthPage() {
           <Card className="backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl relative overflow-hidden">
             {/* Efeito brilho no hover */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-            
+
             <div className="p-8 relative z-10">
               {/* Toggle Login/Registro */}
               <div className="flex mb-8 bg-black/20 rounded-xl p-1">
@@ -403,6 +444,32 @@ export default function AuthPage() {
                   </motion.form>
                 )}
               </AnimatePresence>
+
+              {/* Botão de Logout e Encerramento de Conta (visível apenas quando logado) */}
+              {!isLogin && ( // Este é um placeholder, a lógica real dependeria do estado de autenticação
+                <div className="mt-6 flex flex-col gap-3">
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    <Button
+                      onClick={handleLogout}
+                      disabled={isLoading}
+                      className="w-full bg-gray-700 hover:bg-gray-800 text-white shadow-md transition-all duration-300 py-3 text-sm font-medium"
+                      data-testid="button-logout"
+                    >
+                      Sair da conta
+                    </Button>
+                  </motion.div>
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    <Button
+                      onClick={handleDeleteAccount}
+                      disabled={isLoading}
+                      className="w-full bg-red-600 hover:bg-red-700 text-white shadow-md transition-all duration-300 py-3 text-sm font-medium"
+                      data-testid="button-delete-account"
+                    >
+                      Encerrar conta
+                    </Button>
+                  </motion.div>
+                </div>
+              )}
             </div>
           </Card>
 

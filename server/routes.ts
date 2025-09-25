@@ -72,6 +72,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete user account
+  app.delete("/api/users/:id", async (req, res) => {
+    try {
+      await storage.deleteUser(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete user account" });
+    }
+  });
+
   // Shared expenses endpoints
   app.get("/api/shared-expenses/:userId", async (req, res) => {
     try {

@@ -96,9 +96,47 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   };
 
   const handleLogout = () => {
-    // Aqui você implementaria o logout
-    console.log("Fazendo logout...");
-    // Redirecionar para página de login ou limpar sessão
+    // Limpar dados do localStorage
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userSettings');
+    
+    // Limpar sessionStorage
+    sessionStorage.clear();
+    
+    // Redirecionar para página de login
+    window.location.href = '/auth';
+  };
+
+  const handleAccountDeletion = async () => {
+    try {
+      // Buscar o ID do usuário do localStorage
+      const userId = localStorage.getItem('userId') || '28189618-4d20-44d1-8065-40f1664e6cc0';
+      
+      // Fazer chamada para a API para deletar a conta
+      const response = await fetch(`/api/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        // Limpar todos os dados locais
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Redirecionar para página de login com mensagem
+        window.location.href = '/auth?message=account-deleted';
+      } else {
+        throw new Error('Falha ao excluir conta');
+      }
+    } catch (error) {
+      console.error('Erro ao encerrar conta:', error);
+      // Mostrar mensagem de erro ao usuário
+      alert('Erro ao encerrar conta. Tente novamente.');
+    }
   };
 
   const openHelp = () => {
@@ -464,7 +502,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
           </div>
         </div>
         
-        <div className="pt-4 border-t border-border">
+        <div className="pt-4 border-t border-border space-y-3">
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <button 
@@ -485,6 +523,44 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
                 <AlertDialogAction onClick={handleLogout}>Sair</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button 
+                className="w-full flex items-center justify-center space-x-2 p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200"
+                data-testid="button-delete-account"
+              >
+                <i className="fas fa-trash-alt"></i>
+                <span>Encerrar Conta</span>
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-red-600">⚠️ Encerrar Conta Permanentemente</AlertDialogTitle>
+                <AlertDialogDescription className="space-y-2">
+                  <p>Esta ação é <strong>irreversível</strong> e resultará em:</p>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    <li>Exclusão permanente de todos os dados financeiros</li>
+                    <li>Perda de todas as transações e histórico</li>
+                    <li>Remoção de todas as metas e conquistas</li>
+                    <li>Exclusão do perfil do casal</li>
+                  </ul>
+                  <p className="text-red-600 font-medium mt-3">
+                    Tem absoluta certeza que deseja encerrar sua conta?
+                  </p>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={handleAccountDeletion}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Sim, Encerrar Conta
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
