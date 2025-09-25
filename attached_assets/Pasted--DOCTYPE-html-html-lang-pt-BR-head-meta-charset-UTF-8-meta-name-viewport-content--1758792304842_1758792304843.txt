@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lovebank - Login</title>
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff4d6d, #9d4edd);
+      overflow: hidden;
+    }
+    .container {
+      width: 350px;
+      padding: 30px;
+      border-radius: 25px;
+      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.15);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff4d6d, #9d4edd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+    .logo i {
+      font-size: 36px;
+      color: white;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 5px;
+    }
+    p {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+    .input-group {
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 40px 12px 15px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+    .input-group i {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff4d6d, #9d4edd, #ff4d6d);
+      background-size: 300% 300%;
+      color: white;
+      transition: 0.3s;
+      animation: gradientMove 5s ease infinite;
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .extra {
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    .extra a {
+      color: #ffdee9;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .social-login {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .social-login button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      background: white;
+      color: #444;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="logo"><i class="fas fa-heart"></i></div>
+    <h1>Lovebank</h1>
+    <p>Sua jornada financeira romântica 💕</p>
+
+    <div class="input-group">
+      <input type="text" placeholder="Usuário">
+      <i class="fas fa-user"></i>
+    </div>
+    <div class="input-group">
+      <input type="password" placeholder="Senha">
+      <i class="fas fa-lock"></i>
+    </div>
+    
+    <button class="btn">Entrar no Lovebank</button>
+
+    <div class="extra">
+      Novo por aqui? <a href="#">Criar conta</a>
+    </div>
+
+    <div class="social-login">
+      <button><i class="fab fa-google"></i></button>
+      <button><i class="fab fa-apple"></i></button>
+    </div>
+  </div>
+</body>
+</html>
