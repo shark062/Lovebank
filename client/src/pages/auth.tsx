@@ -133,9 +133,11 @@ export default function AuthPage() {
         className="w-full max-w-sm mx-4"
       >
         {/* Main Container */}
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+        <div className="bg-white/10 backdrop-blur-xl border border-black/20 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl" />
+          {/* Black accent border */}
+          <div className="absolute inset-0 border border-black/10 rounded-3xl" />
 
           <div className="relative z-10">
             {/* Logo */}
@@ -145,8 +147,8 @@ export default function AuthPage() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
             >
-              <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
-                <Heart className="w-10 h-10 text-white" fill="currentColor" />
+              <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-black/15">
+                <Heart className="w-10 h-10 text-white drop-shadow-sm" fill="currentColor" />
               </div>
             </motion.div>
 
@@ -180,7 +182,7 @@ export default function AuthPage() {
                     <Input
                       {...loginForm.register("username")}
                       placeholder="Usuário"
-                      className="pl-12 h-14 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 h-14 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-username"
                     />
                     {loginForm.formState.errors.username && (
@@ -197,7 +199,7 @@ export default function AuthPage() {
                       {...loginForm.register("password")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Senha"
-                      className="pl-12 pr-12 h-14 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 pr-12 h-14 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-password"
                     />
                     <button
@@ -223,7 +225,7 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-0"
+                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-black/10 hover:border-black/20"
                       data-testid="button-submit-login"
                     >
                       {isLoading ? (
@@ -265,7 +267,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("name")}
                       placeholder="Nome completo"
-                      className="pl-12 h-12 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-name"
                     />
                     {registerForm.formState.errors.name && (
@@ -281,7 +283,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("partnerName")}
                       placeholder="Nome do parceiro(a) (opcional)"
-                      className="pl-12 h-12 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-partner-name"
                     />
                   </div>
@@ -292,7 +294,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("username")}
                       placeholder="Escolha um usuário"
-                      className="pl-12 h-12 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-register-username"
                     />
                     {registerForm.formState.errors.username && (
@@ -309,7 +311,7 @@ export default function AuthPage() {
                       {...registerForm.register("password")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Crie uma senha"
-                      className="pl-12 pr-12 h-12 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 pr-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-register-password"
                     />
                     <button
@@ -334,7 +336,7 @@ export default function AuthPage() {
                       {...registerForm.register("confirmPassword")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Confirme sua senha"
-                      className="pl-12 h-12 bg-white/20 border-white/30 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 transition-all duration-300"
+                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
                       data-testid="input-confirm-password"
                     />
                     {registerForm.formState.errors.confirmPassword && (
@@ -353,7 +355,7 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-0"
+                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-black/10 hover:border-black/20"
                       data-testid="button-submit-register"
                     >
                       {isLoading ? (
