@@ -9,6 +9,11 @@ import FinancialHealth from "../components/financial-health";
 import RecentTransactions from "../components/recent-transactions";
 import MonthlyOverview from "../components/monthly-overview";
 import Goals from "../components/goals";
+import CoupleChat from "../components/couple-chat";
+import AiAssistant from "../components/ai-assistant";
+import RecurringTransactions from "../components/recurring-transactions";
+import ExpenseApprovals from "../components/expense-approvals";
+import BottomNavigation from "../components/bottom-navigation";
 
 import TransactionModal from "../components/transaction-modal";
 import SettingsPanel from "../components/settings-panel";
@@ -57,6 +62,12 @@ export default function Dashboard() {
         return <Goals />;
       case "notifications":
         return <RomanticNotifications />;
+      case "chat":
+        return <CoupleChat />;
+      case "assistant":
+        return <AiAssistant />;
+      case "recurring":
+        return <RecurringTransactions />;
       default:
         return <CoupleProfile />;
     }
@@ -73,6 +84,7 @@ export default function Dashboard() {
       />
 
       <main className="p-6">
+        <ExpenseApprovals />
         {renderCurrentSection()}
       </main>
 
@@ -87,6 +99,7 @@ export default function Dashboard() {
         onClose={() => setIsSettingsOpen(false)}
       />
 
+      <BottomNavigation activeTab={currentSection} onNavigate={handleNavigate} />
     </div>
   );
 }

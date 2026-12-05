@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { clearAuthSession, getAuthToken, getStoredUser, saveAuthSession } from "@/lib/queryClient";
 
 interface User {
   id: string;
@@ -13,7 +14,7 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (authResult: { user: User; token: string; refreshToken: string }) => void;
+  login: (authResult: { user: User; token: string; refreshToken: string }, remember?: boolean) => void;
   logout: () => void;
 }
 
@@ -25,35 +26,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Verificar se há token salvo no localStorage
-    const savedToken = localStorage.getItem("authToken");
-    const savedUser = localStorage.getItem("user");
+    // Verificar se há sessão salva (localStorage ou sessionStorage)
+    const savedToken = getAuthToken();
+    const savedUser = getStoredUser();
 
     if (savedToken && savedUser) {
-      try {
-        const userData = JSON.parse(savedUser);
-        setUser(userData);
-        setToken(savedToken);
-      } catch (error) {
-        console.error("Erro ao recuperar dados do usuário:", error);
-        logout();
-      }
+      setUser(savedUser as User);
+      setToken(savedToken);
     }
     
     setIsLoading(false);
   }, []);
 
-  const login = (authResult: { user: User; token: string; refreshToken: string }) => {
+  const login = (authResult: { user: User; token: string; refreshToken: string }, remember = true) => {
     setUser(authResult.user);
     setToken(authResult.token);
-    
-    localStorage.setItem("authToken", authResult.token);
-    localStorage.setItem("refreshToken", authResult.refreshToken);
-    localStorage.setItem("user", JSON.stringify(authResult.user));
+    saveAuthSession(authResult, remember);
   };
 
   const logout = async () => {
-    const token = localStorage.getItem("authToken");
+    const token = getAuthToken();
     
     // Tentar fazer logout no servidor (invalidar sessão)
     if (token) {
@@ -71,13 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     
-    // Limpar estado local
+    // Limpar estado local (dos dois lugares: local e session)
     setUser(null);
     setToken(null);
     
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
+    clearAuthSession();
     
     // Redirecionar para auth
     window.location.href = "/auth";

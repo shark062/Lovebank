@@ -2,59 +2,103 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import EditProfileModal from "./edit-profile-modal";
+import { getCurrentUser, api, saveLocalUser } from "@/lib/api";
+import { useAppearance } from "@/hooks/use-appearance";
+import { notifyCoupleUpdated } from "@/lib/appearance";
+
+type CoupleData = {
+  partner1: string;
+  partner2: string;
+  relationshipStart: string;
+  anniversary: string;
+  bio: string;
+};
+
+function loadCoupleData(userId: string | undefined, userName: string, partnerName: string | undefined): CoupleData {
+  const fallback: CoupleData = {
+    partner1: userName || "Você",
+    partner2: partnerName || "Parceiro(a)",
+    relationshipStart: "",
+    anniversary: "",
+    bio: "",
+  };
+  if (!userId) return fallback;
+  try {
+    const raw = localStorage.getItem(`lovebank:couple-profile:${userId}`);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as Partial<CoupleData>;
+    return { ...fallback, ...saved };
+  } catch {
+    return fallback;
+  }
+}
 
 export default function CoupleProfile() {
-  const [coupleData, setCoupleData] = useState({
-    partner1: "Pessoa 1",
-    partner2: "Pessoa 2",
-    relationshipStart: new Date().toISOString().split('T')[0],
-    anniversary: new Date().toISOString().split('T')[0],
-    photo: "/couple-photo.jpg",
-    bio: ""
-  });
+  const currentUser = getCurrentUser();
+  const { coupleName, setCoupleName, coupleDisplayName } = useAppearance();
+  const [coupleData, setCoupleData] = useState<CoupleData>(() =>
+    loadCoupleData(currentUser?.id, currentUser?.name ?? "", currentUser?.partnerName ?? undefined),
+  );
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const handleSaveProfile = (newData: any) => {
-    // Converter os dados do modal para a estrutura do casal
-    const updatedData = {
+    const updatedData: CoupleData = {
       ...coupleData,
-      partner1: newData.person1Name || newData.partner1,
-      partner2: newData.person2Name || newData.partner2,
+      partner1: newData.person1Name || newData.partner1 || coupleData.partner1,
+      partner2: newData.person2Name || newData.partner2 || coupleData.partner2,
       relationshipStart: newData.relationshipStart || coupleData.relationshipStart,
-      bio: newData.bio || coupleData.bio
+      // O aniversário usa o mesmo dia/mês do início do relacionamento
+      anniversary: newData.relationshipStart || coupleData.anniversary,
+      bio: newData.bio ?? coupleData.bio,
     };
     setCoupleData(updatedData);
-    // Aqui você pode adicionar lógica para salvar no backend
-    console.log("Perfil atualizado:", updatedData);
+    // Persiste por usuário (sem campo no banco para isso hoje)
+    if (currentUser?.id) {
+      try {
+        localStorage.setItem(`lovebank:couple-profile:${currentUser.id}`, JSON.stringify(updatedData));
+      } catch {
+        // localStorage indisponível: mantém só em memória
+      }
+    }
+    // Nome do casal (exibição) editado no modal
+    if (typeof newData.coupleName === "string") {
+      setCoupleName(newData.coupleName);
+    }
+    // Nomes reais também vão para o servidor (name / partnerName) e para o
+    // usuário salvo localmente, para aparecerem no app todo.
+    api
+      .updateUserSettings({ name: updatedData.partner1, partnerName: updatedData.partner2 || null })
+      .catch(() => {});
+    saveLocalUser({ name: updatedData.partner1, partnerName: updatedData.partner2 });
+    notifyCoupleUpdated();
   };
 
   const calculateDaysTogether = () => {
-    const start = new Date(coupleData.relationshipStart);
+    if (!coupleData.relationshipStart) return 0;
+    const start = new Date(coupleData.relationshipStart + "T00:00:00");
     const today = new Date();
-    const diffTime = Math.abs(today.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    if (isNaN(start.getTime()) || start > today) return 0;
+    const diffTime = today.getTime() - start.getTime();
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
   };
 
   const getNextAnniversary = () => {
-    if (!coupleData.anniversary) return 0;
-    const anniversary = new Date(coupleData.anniversary);
+    if (!coupleData.anniversary) return null;
+    const anniversary = new Date(coupleData.anniversary + "T00:00:00");
+    if (isNaN(anniversary.getTime())) return null;
     const today = new Date();
     const thisYear = today.getFullYear();
-
-    // Definir a data do aniversário para este ano
     const nextAnniversary = new Date(thisYear, anniversary.getMonth(), anniversary.getDate());
-
-    // Se já passou este ano, usar o próximo ano
     if (nextAnniversary < today) {
       nextAnniversary.setFullYear(thisYear + 1);
     }
-
-    const diffTime = Math.abs(nextAnniversary.getTime() - today.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    const diffTime = nextAnniversary.getTime() - today.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
+
+  const daysTogether = calculateDaysTogether();
+  const nextAnniversary = getNextAnniversary();
 
   return (
     <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift">
@@ -66,20 +110,30 @@ export default function CoupleProfile() {
           </div>
         </div>
         <CardTitle className="text-lg text-white">
-          {coupleData.partner1} & {coupleData.partner2}
+          {coupleDisplayName}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0 relative">
         <div className="grid grid-cols-2 gap-4 text-center mb-4">
           <div className="glass-card rounded-2xl p-4 border border-white/20">
-            <div className="text-2xl font-bold text-white">{calculateDaysTogether()}</div>
+            <div className="text-2xl font-bold text-white">
+              {coupleData.relationshipStart ? daysTogether : "—"}
+            </div>
             <div className="text-xs text-white/80">Dias juntos</div>
           </div>
           <div className="glass-card rounded-2xl p-4 border border-white/20">
-            <div className="text-2xl font-bold text-white">{getNextAnniversary()}</div>
+            <div className="text-2xl font-bold text-white">
+              {nextAnniversary === null ? "—" : nextAnniversary}
+            </div>
             <div className="text-xs text-white/80">Dias para aniversário</div>
           </div>
         </div>
+
+        {!coupleData.relationshipStart && (
+          <p className="text-center text-sm text-white/70 mb-2">
+            Adicione a data do relacionamento em “Editar Perfil” para ver os dias juntos.
+          </p>
+        )}
 
         {coupleData.bio && (
           <div className="text-center">
@@ -107,7 +161,8 @@ export default function CoupleProfile() {
             person1Name: coupleData.partner1,
             person2Name: coupleData.partner2,
             relationshipStart: coupleData.relationshipStart,
-            bio: coupleData.bio
+            bio: coupleData.bio,
+            coupleName,
           }}
           onSave={handleSaveProfile}
         />

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useCoupleDisplayName } from "@/hooks/use-appearance";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ interface HeaderProps {
 
 export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTransfer, onNavigate }: HeaderProps) {
   const [balanceVisible, setBalanceVisible] = useState(true);
+  const coupleDisplayName = useCoupleDisplayName();
 
   const { data: summary } = useQuery({
     queryKey: ["/api/financial-summary"],
@@ -53,7 +55,12 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
             <div className="w-10 h-10 rounded-full flex items-center justify-center logo-pulse" style={{ background: 'var(--gradient-secondary)' }}>
               <i className="fas fa-heart text-xl"></i>
             </div>
-            <h1 className="text-2xl font-bold text-gradient">LoveBank</h1>
+            <div>
+              <h1 className="text-2xl font-bold text-gradient leading-tight">LoveBank</h1>
+              <p className="text-xs text-white/80 leading-tight" data-testid="text-couple-name">
+                {coupleDisplayName}
+              </p>
+            </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -138,6 +145,21 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
                 <i className="fas fa-bell mr-2"></i>
                 Notificações Românticas
               </DropdownMenuItem>
+
+              <DropdownMenuItem onClick={() => onNavigate('chat')} className="text-white hover:bg-white/10">
+                <i className="fas fa-comments mr-2"></i>
+                Chat do Casal
+              </DropdownMenuItem>
+
+              <DropdownMenuItem onClick={() => onNavigate('assistant')} className="text-white hover:bg-white/10">
+                <i className="fas fa-robot mr-2"></i>
+                Assistente IA
+              </DropdownMenuItem>
+
+              <DropdownMenuItem onClick={() => onNavigate('recurring')} className="text-white hover:bg-white/10">
+                <i className="fas fa-calendar-alt mr-2"></i>
+                Contas Recorrentes
+              </DropdownMenuItem>
               
               <DropdownMenuItem onClick={onOpenSettings} className="text-white hover:bg-white/10">
                 <i className="fas fa-cog mr-2"></i>
@@ -157,7 +179,7 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
           >
             {balanceVisible ? (
               <span className="text-4xl font-bold text-white" data-testid="text-balance">
-                {summary ? formatCurrency(summary.totalBalance) : formatCurrency(5247.89)}
+                {formatCurrency(summary?.totalBalance ?? 0)}
               </span>
             ) : (
               <div className="text-4xl font-bold balance-hidden text-white" data-testid="text-balance-hidden">

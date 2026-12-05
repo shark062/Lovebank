@@ -1,19 +1,18 @@
-import { useState } from "react";
+interface BottomNavigationProps {
+  activeTab?: string;
+  onNavigate?: (section: string) => void;
+}
 
-export default function BottomNavigation() {
-  const [activeTab, setActiveTab] = useState("dashboard");
-
+export default function BottomNavigation({ activeTab = "dashboard", onNavigate }: BottomNavigationProps) {
   const navItems = [
     { id: "dashboard", icon: "fas fa-home", label: "Início" },
     { id: "transactions", icon: "fas fa-list", label: "Transações" },
-    { id: "reports", icon: "fas fa-chart-bar", label: "Relatórios" },
+    { id: "chat", icon: "fas fa-comments", label: "Chat" },
     { id: "profile", icon: "fas fa-user", label: "Perfil" },
   ];
 
   const handleNavClick = (id: string) => {
-    setActiveTab(id);
-    // In a real app, this would navigate to different routes
-    console.log(`Navigating to: ${id}`);
+    onNavigate?.(id);
   };
 
   return (

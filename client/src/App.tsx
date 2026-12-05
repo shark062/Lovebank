@@ -3,9 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/dashboard";
 import AuthPage from "./pages/auth";
+import ResetPasswordPage from "./pages/reset-password";
 import NotFound from "./pages/not-found";
 import ErrorBoundary from "./components/error-boundary";
-import { ThemeProvider } from "./hooks/use-theme";
+import { AppearanceProvider } from "./hooks/use-appearance";
 import { AuthProvider, useAuth } from "./hooks/use-auth";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,7 +17,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--gradient-background)" }}
+      >
         <div className="text-white text-xl">Carregando...</div>
       </div>
     );
@@ -41,6 +45,7 @@ function AppRoutes() {
             isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />
           } 
         />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route 
           path="/" 
           element={
@@ -58,16 +63,19 @@ function AppRoutes() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
+      <AppearanceProvider>
         <AuthProvider>
           <QueryClientProvider client={queryClient}>
-            <div className="min-h-screen bg-white dark:bg-gray-900">
+            {/* Sem cor de fundo aqui: o fundo escolhido pelo usuário
+                (tema/fundo, em body via --gradient-background) vale para
+                todas as telas — antes o branco/cinza cobria o gradiente. */}
+            <div className="min-h-screen">
               <AppRoutes />
               <Toaster />
             </div>
           </QueryClientProvider>
         </AuthProvider>
-      </ThemeProvider>
+      </AppearanceProvider>
     </ErrorBoundary>
   );
 }

@@ -4,7 +4,37 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function LoveQuotes() {
   const quotes = [
     {
-      text: "Adicione suas frases favoritas para inspirar sua jornada financeira em casal.",
+      text: "O amor é a única riqueza que cresce quando é dividida.",
+      author: "Antoine de Saint-Exupéry",
+      category: "inspiração"
+    },
+    {
+      text: "Não é sobre ter dinheiro, é sobre construir uma vida juntos.",
+      author: "Lovebank",
+      category: "inspiração"
+    },
+    {
+      text: "Um casal que planeja junto, realiza junto.",
+      author: "Lovebank",
+      category: "finanças"
+    },
+    {
+      text: "Pequenas economias de hoje são os grandes sonhos de amanhã.",
+      author: "Lovebank",
+      category: "finanças"
+    },
+    {
+      text: "O melhor investimento é o que vocês fazem um no outro.",
+      author: "Lovebank",
+      category: "inspiração"
+    },
+    {
+      text: "Amar é cuidar — inclusive das finanças um do outro.",
+      author: "Lovebank",
+      category: "inspiração"
+    },
+    {
+      text: "A felicidade não está no que se tem, mas no que se constrói a dois.",
       author: "Lovebank",
       category: "inspiração"
     }
@@ -42,6 +72,7 @@ export default function LoveQuotes() {
         <p className="text-sm text-white italic font-medium leading-relaxed fade-in">
           {quotes[currentQuote].text}
         </p>
+        <p className="text-xs text-white/70 mt-2">— {quotes[currentQuote].author}</p>
         <div className="flex justify-between items-center mt-4">
           <button
             onClick={prevQuote}

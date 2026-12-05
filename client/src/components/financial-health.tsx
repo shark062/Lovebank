@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { EmojiText } from "@/lib/emoji";
 
 export default function FinancialHealth() {
   const { data: summary } = useQuery({
@@ -7,10 +8,11 @@ export default function FinancialHealth() {
     queryFn: () => api.getFinancialSummary(),
   });
 
-  const healthScore = summary?.healthScore || 75;
-  const healthStatus = summary?.healthStatus || "Muito Boa";
-  const totalIncome = summary?.monthlyIncome || 8400;
-  const totalExpenses = summary?.monthlyExpenses || 6150;
+  // Sem dados reais, mostra 0 — nunca valores inventados.
+  const healthScore = summary?.healthScore ?? 0;
+  const healthStatus = summary?.healthStatus ?? "Sem dados ainda";
+  const totalIncome = summary?.monthlyIncome ?? 0;
+  const totalExpenses = summary?.monthlyExpenses ?? 0;
   const savings = totalIncome - totalExpenses;
   const savingsPercentage = totalIncome > 0 ? ((savings / totalIncome) * 100) : 0;
   const expensesPercentage = totalIncome > 0 ? ((totalExpenses / totalIncome) * 100) : 0;
@@ -73,10 +75,10 @@ export default function FinancialHealth() {
 
             {/* Center content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-2xl font-bold text-gray-900" data-testid="text-health-score">
+              <div className="text-2xl font-bold text-white" data-testid="text-health-score">
                 {healthScore}%
               </div>
-              <div className="text-sm text-gray-600 text-center" data-testid="text-health-status">
+              <div className="text-sm text-white/70 text-center" data-testid="text-health-status">
                 {healthStatus}
               </div>
             </div>
@@ -89,10 +91,10 @@ export default function FinancialHealth() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 rounded-full bg-green-500"></div>
-              <span className="text-sm text-gray-700">Receitas mensais:</span>
+              <span className="text-sm text-white/80">Receitas mensais:</span>
             </div>
             <span className="font-semibold text-green-600">
-              {formatCurrency(totalIncome)} ({Math.round(100)}%)
+              {formatCurrency(totalIncome)}
             </span>
           </div>
 
@@ -100,7 +102,7 @@ export default function FinancialHealth() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 rounded-full bg-red-500"></div>
-              <span className="text-sm text-gray-700">Gastos mensais:</span>
+              <span className="text-sm text-white/80">Gastos mensais:</span>
             </div>
             <span className="font-semibold text-red-600">
               {formatCurrency(totalExpenses)} ({Math.round(expensesPercentage)}%)
@@ -111,7 +113,7 @@ export default function FinancialHealth() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-              <span className="text-sm text-gray-700">Economia mensal:</span>
+              <span className="text-sm text-white/80">Economia mensal:</span>
             </div>
             <span className={`font-semibold ${savings >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
               {formatCurrency(savings)} ({Math.round(savingsPercentage)}%)
@@ -120,12 +122,20 @@ export default function FinancialHealth() {
         </div>
 
         {/* Status Message */}
-        <div className="mt-4 p-3 rounded-lg bg-gray-50">
-          <p className="text-sm text-gray-600 text-center">
-            {healthScore >= 80 && "🎉 Parabéns! Vocês estão com uma saúde financeira excelente!"}
-            {healthScore >= 60 && healthScore < 80 && "👍 Muito bem! Vocês estão no caminho certo!"}
-            {healthScore >= 40 && healthScore < 60 && "⚠️ Atenção! Algumas melhorias são necessárias."}
-            {healthScore < 40 && "🚨 Cuidado! É hora de revisar os gastos do casal."}
+        <div className="mt-4 p-3 rounded-lg bg-white/10 border border-white/10">
+          <p className="text-sm text-white/70 text-center">
+            {healthScore >= 80 && (
+              <EmojiText text="🎉 Parabéns! Vocês estão com uma saúde financeira excelente!" />
+            )}
+            {healthScore >= 60 && healthScore < 80 && (
+              <EmojiText text="👍 Muito bem! Vocês estão no caminho certo!" />
+            )}
+            {healthScore >= 40 && healthScore < 60 && (
+              <EmojiText text="⚠️ Atenção! Algumas melhorias são necessárias." />
+            )}
+            {healthScore < 40 && (
+              <EmojiText text="🚨 Cuidado! É hora de revisar os gastos do casal." />
+            )}
           </p>
         </div>
       </div>

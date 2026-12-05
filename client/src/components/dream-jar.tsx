@@ -1,20 +1,64 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { getCurrentUser } from "@/lib/api";
+
+type Dream = {
+  id: number;
+  title: string;
+  target: number;
+  saved: number;
+  icon: string;
+  color: string;
+};
+
+const DEFAULT_DREAMS: Dream[] = [
+  {
+    id: 1,
+    title: "Primeiro Sonho",
+    target: 1000,
+    saved: 0,
+    icon: "fas fa-star",
+    color: "from-pink-400 to-red-400"
+  }
+];
+
+function loadDreams(): Dream[] {
+  try {
+    const user = getCurrentUser();
+    const key = user?.id ? `lovebank:dreams:${user.id}` : "lovebank:dreams:anon";
+    const raw = localStorage.getItem(key);
+    if (!raw) return DEFAULT_DREAMS;
+    const parsed = JSON.parse(raw) as Dream[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_DREAMS;
+  } catch {
+    return DEFAULT_DREAMS;
+  }
+}
+
+function saveDreams(dreams: Dream[]) {
+  try {
+    const user = getCurrentUser();
+    const key = user?.id ? `lovebank:dreams:${user.id}` : "lovebank:dreams:anon";
+    localStorage.setItem(key, JSON.stringify(dreams));
+  } catch {
+    // localStorage indisponível: mantém só em memória
+  }
+}
 
 export default function DreamJar() {
-  const [dreams] = useState([
-    {
-      id: 1,
-      title: "Primeiro Sonho",
-      target: 1000,
-      saved: 0,
-      icon: "fas fa-star",
-      color: "from-pink-400 to-red-400"
-    }
-  ]);
+  const [dreams, setDreams] = useState<Dream[]>(loadDreams);
 
   const [selectedDream, setSelectedDream] = useState(0);
+
+  const addToDream = (amount: number) => {
+    if (!dreams[selectedDream]) return;
+    const updated = dreams.map((d, i) =>
+      i === selectedDream ? { ...d, saved: Math.min(d.saved + amount, d.target) } : d,
+    );
+    setDreams(updated);
+    saveDreams(updated);
+  };
 
   // Handle the case where dreams array is empty
   const dream = dreams.length > 0 ? dreams[selectedDream] : null;
@@ -94,18 +138,17 @@ export default function DreamJar() {
             <div className="text-sm text-white">
               <strong>Faltam {dream ? `R$ ${remaining.toLocaleString()}` : "R$ 0"}</strong>
             </div>
-            <div className="text-xs text-white/70">
-              {dream ? `Economizando R$ 500/mês = ${Math.ceil(remaining / 500)} meses restantes` : "Adicione um sonho para ver os detalhes."}
-            </div>
           </div>
 
           <div className="flex space-x-2">
-            <Button className="flex-1 btn-primary shadow-lg border border-black/10" size="sm" disabled={dreams.length === 0}>
+            <Button
+              className="flex-1 btn-primary shadow-lg border border-black/10"
+              size="sm"
+              disabled={dreams.length === 0}
+              onClick={() => addToDream(100)}
+            >
               <i className="fas fa-plus mr-2"></i>
-              Adicionar R$
-            </Button>
-            <Button className="glass-card text-white hover:bg-white/10 border border-white/20" size="sm" disabled={dreams.length === 0}>
-              <i className="fas fa-chart-line"></i>
+              Adicionar R$ 100
             </Button>
           </div>
         </div>
@@ -120,6 +163,7 @@ export default function DreamJar() {
                 className="flex-1 text-xs glass-card text-white hover:bg-white/10 border border-white/20"
                 size="sm"
                 disabled={dreams.length === 0}
+                onClick={() => addToDream(amount)}
               >
                 R$ {amount}
               </Button>

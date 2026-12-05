@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { api, getCurrentUser } from "@/lib/api";
+import { EmojiText } from "@/lib/emoji";
 import type { SharedExpense } from "@shared/schema";
 
 export default function SharedExpenses() {
@@ -15,29 +17,28 @@ export default function SharedExpenses() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast } = useToast();
 
+  const currentUser = getCurrentUser();
+  const partner1Name = currentUser?.name ?? "Você";
+  const partner2Name = currentUser?.partnerName ?? "Parceiro(a)";
+
   const [newExpense, setNewExpense] = useState({
     category: "",
     description: "",
     partner1Amount: "",
     partner2Amount: "",
-    partner1Name: "Maria",
-    partner2Name: "João",
     icon: "fas fa-shopping-cart"
   });
 
   useEffect(() => {
     fetchExpenses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchExpenses = async () => {
     try {
       setIsLoading(true);
-      const userId = "28189618-4d20-44d1-8065-40f1664e6cc0"; // Usar um ID de usuário válido
-      const response = await fetch(`/api/shared-expenses/${userId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setExpenses(data);
-      }
+      const data = await api.getSharedExpenses();
+      setExpenses(data);
     } catch (error) {
       console.error("Error fetching expenses:", error);
       toast({
@@ -61,38 +62,29 @@ export default function SharedExpenses() {
     }
 
     try {
-      const response = await fetch("/api/shared-expenses", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...newExpense,
-          userId: "28189618-4d20-44d1-8065-40f1664e6cc0",
-          partner1Amount: parseFloat(newExpense.partner1Amount),
-          partner2Amount: parseFloat(newExpense.partner2Amount),
-        }),
+      await api.createSharedExpense({
+        category: newExpense.category,
+        description: newExpense.description,
+        partner1Name,
+        partner2Name,
+        partner1Amount: parseFloat(newExpense.partner1Amount).toFixed(2),
+        partner2Amount: parseFloat(newExpense.partner2Amount).toFixed(2),
+        icon: newExpense.icon,
+        userId: currentUser?.id ?? "",
       });
-
-      if (response.ok) {
-        toast({
-          title: "Sucesso",
-          description: "Gasto compartilhado adicionado com sucesso!",
-        });
-        setIsModalOpen(false);
-        setNewExpense({
-          category: "",
-          description: "",
-          partner1Amount: "",
-          partner2Amount: "",
-          partner1Name: "Maria",
-          partner2Name: "João",
-          icon: "fas fa-shopping-cart"
-        });
-        fetchExpenses();
-      } else {
-        throw new Error("Failed to add expense");
-      }
+      toast({
+        title: "Sucesso",
+        description: "Gasto compartilhado adicionado com sucesso!",
+      });
+      setIsModalOpen(false);
+      setNewExpense({
+        category: "",
+        description: "",
+        partner1Amount: "",
+        partner2Amount: "",
+        icon: "fas fa-shopping-cart"
+      });
+      fetchExpenses();
     } catch (error) {
       console.error("Error adding expense:", error);
       toast({
@@ -105,19 +97,12 @@ export default function SharedExpenses() {
 
   const handleDeleteExpense = async (id: string) => {
     try {
-      const response = await fetch(`/api/shared-expenses/${id}`, {
-        method: "DELETE",
+      await api.deleteSharedExpense(id);
+      toast({
+        title: "Sucesso",
+        description: "Gasto removido com sucesso!",
       });
-
-      if (response.ok) {
-        toast({
-          title: "Sucesso",
-          description: "Gasto removido com sucesso!",
-        });
-        fetchExpenses();
-      } else {
-        throw new Error("Failed to delete expense");
-      }
+      fetchExpenses();
     } catch (error) {
       console.error("Error deleting expense:", error);
       toast({
@@ -219,7 +204,7 @@ export default function SharedExpenses() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="partner1Amount">Valor - {newExpense.partner1Name}</Label>
+                    <Label htmlFor="partner1Amount">Valor - {partner1Name}</Label>
                     <Input
                       id="partner1Amount"
                       type="number"
@@ -230,7 +215,7 @@ export default function SharedExpenses() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="partner2Amount">Valor - {newExpense.partner2Name}</Label>
+                    <Label htmlFor="partner2Amount">Valor - {partner2Name}</Label>
                     <Input
                       id="partner2Amount"
                       type="number"
@@ -254,11 +239,11 @@ export default function SharedExpenses() {
           {/* Totals */}
           <div className="grid grid-cols-2 gap-4">
             <div className="text-center p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-600 font-medium">{totals.partner1 > 0 ? "Maria" : "Maria"}</p>
+              <p className="text-sm text-blue-600 font-medium">{partner1Name}</p>
               <p className="text-lg font-bold text-blue-700">R$ {totals.partner1.toFixed(2)}</p>
             </div>
             <div className="text-center p-3 bg-purple-50 rounded-lg">
-              <p className="text-sm text-purple-600 font-medium">{totals.partner2 > 0 ? "João" : "João"}</p>
+              <p className="text-sm text-purple-600 font-medium">{partner2Name}</p>
               <p className="text-lg font-bold text-purple-700">R$ {totals.partner2.toFixed(2)}</p>
             </div>
           </div>
@@ -271,10 +256,10 @@ export default function SharedExpenses() {
               difference > 0 ? 'text-green-700' : difference < 0 ? 'text-red-700' : 'text-gray-700'
             }`}>
               {difference === 0 
-                ? "🎉 Vocês gastaram exatamente igual!"
+                ? <EmojiText text="🎉 Vocês gastaram exatamente igual!" />
                 : difference > 0 
-                  ? `João deve R$ ${Math.abs(difference).toFixed(2)} para Maria`
-                  : `Maria deve R$ ${Math.abs(difference).toFixed(2)} para João`
+                  ? `${partner2Name} deve R$ ${Math.abs(difference).toFixed(2)} para ${partner1Name}`
+                  : `${partner1Name} deve R$ ${Math.abs(difference).toFixed(2)} para ${partner2Name}`
               }
             </div>
           </div>
@@ -299,8 +284,8 @@ export default function SharedExpenses() {
                   </div>
                   <div className="flex items-center space-x-2">
                     <div className="flex space-x-3 text-xs">
-                      <span className="text-blue-600">M: R$ {parseFloat(expense.partner1Amount).toFixed(2)}</span>
-                      <span className="text-purple-600">J: R$ {parseFloat(expense.partner2Amount).toFixed(2)}</span>
+                      <span className="text-blue-600">{expense.partner1Name.charAt(0)}: R$ {parseFloat(expense.partner1Amount).toFixed(2)}</span>
+                      <span className="text-purple-600">{expense.partner2Name.charAt(0)}: R$ {parseFloat(expense.partner2Amount).toFixed(2)}</span>
                     </div>
                     <Button
                       variant="ghost"

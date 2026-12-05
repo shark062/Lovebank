@@ -7,7 +7,9 @@ import { Eye, EyeOff, Heart, User, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { saveAuthSession } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { EmojiText } from "@/lib/emoji";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Usuário deve ter pelo menos 3 caracteres"),
@@ -32,7 +34,43 @@ export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotUsername, setForgotUsername] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
+  const [isSendingForgot, setIsSendingForgot] = useState(false);
+  // null = ainda não verificado; false = SMTP não configurado no servidor.
+  const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/auth/password-reset-configured")
+      .then((r) => r.json())
+      .then((d) => setEmailConfigured(Boolean(d?.emailConfigured)))
+      .catch(() => setEmailConfigured(false));
+  }, []);
   const { toast } = useToast();
+
+  const onForgotPassword = async () => {
+    if (!forgotUsername.trim()) {
+      toast({ title: "Informe o usuário", description: "Digite o seu nome de usuário para receber o link.", variant: "destructive" });
+      return;
+    }
+    setIsSendingForgot(true);
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: forgotUsername.trim() }),
+      });
+      const result = await response.json();
+      // Resposta genérica do servidor (não revela se o usuário existe).
+      setForgotSent(true);
+      toast({ title: "Pedido enviado", description: result.message ?? "Se o usuário existir, enviamos o link." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível enviar o pedido. Tente novamente.", variant: "destructive" });
+    } finally {
+      setIsSendingForgot(false);
+    }
+  };
 
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -59,11 +97,13 @@ export default function AuthPage() {
         throw new Error(result.message || "Erro no login");
       }
 
-      localStorage.setItem("authToken", result.token);
-      localStorage.setItem("refreshToken", result.refreshToken);
-      localStorage.setItem("user", JSON.stringify(result.user));
+      // Lembrar de mim: marcado = continua logado ao fechar o navegador;
+      // desmarcado = a sessão some ao fechar o navegador.
+      saveAuthSession(result, rememberMe);
 
       toast({
+        // O toast deste projeto só aceita string no título/descrição
+        // (ToastProps & ReactNode), então aqui o emoji fica nativo.
         title: "🎉 Bem-vindo ao Lovebank!",
         description: `Olá, ${result.user.name}! Login realizado com sucesso`,
       });
@@ -97,11 +137,12 @@ export default function AuthPage() {
         throw new Error(result.message || "Erro no cadastro");
       }
 
-      localStorage.setItem("authToken", result.token);
-      localStorage.setItem("refreshToken", result.refreshToken);
-      localStorage.setItem("user", JSON.stringify(result.user));
+      // Conta recém-criada: mantém logado (como "Lembrar de mim" marcado).
+      saveAuthSession(result, true);
 
       toast({
+        // O toast deste projeto só aceita string no título/descrição
+        // (ToastProps & ReactNode), então aqui o emoji fica nativo.
         title: "🚀 Conta criada com sucesso!",
         description: `Bem-vindo ${result.user.name}! Sua jornada financeira romântica começou! 🎉`,
       });
@@ -121,23 +162,28 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-500 via-purple-600 to-purple-800 relative overflow-hidden">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-pink-400/30 via-transparent to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-purple-400/20 via-transparent to-transparent" />
+    <div
+      className="min-h-screen flex items-center justify-center relative overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(1000px 500px at 50% -10%, rgba(37, 99, 235, 0.55) 0%, transparent 60%), radial-gradient(800px 500px at 90% 110%, rgba(14, 165, 233, 0.35) 0%, transparent 55%), linear-gradient(180deg, #0b1e3a 0%, #071224 55%, #040a18 100%)",
+      }}
+    >
+      {/* Brilho de fundo — azul escuro com luz, como na referência */}
+      <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-blue-500/25 blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-[-15%] right-[-5%] w-[400px] h-[300px] rounded-full bg-cyan-400/15 blur-[90px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="w-full max-w-sm mx-4"
+        className="w-full max-w-sm mx-4 relative z-10"
       >
-        {/* Main Container */}
-        <div className="bg-white/10 backdrop-blur-xl border border-black/20 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-          {/* Gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl" />
-          {/* Black accent border */}
-          <div className="absolute inset-0 border border-black/10 rounded-3xl" />
+        {/* Cartão de vidro fosco translúcido */}
+        <div className="bg-white/10 backdrop-blur-xl border border-white/25 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+          {/* Brilho no topo do vidro */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-white/5 to-transparent rounded-[2rem] pointer-events-none" />
+          <div className="absolute top-0 left-8 right-8 h-px bg-white/40 pointer-events-none" />
 
           <div className="relative z-10">
             {/* Logo */}
@@ -147,7 +193,7 @@ export default function AuthPage() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
             >
-              <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-black/15">
+              <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30">
                 <Heart className="w-10 h-10 text-white drop-shadow-sm" fill="currentColor" />
               </div>
             </motion.div>
@@ -161,7 +207,7 @@ export default function AuthPage() {
             >
               <h1 className="text-3xl font-bold text-white mb-2">Lovebank</h1>
               <p className="text-white/80 text-sm">
-                Sua jornada financeira romântica 💕
+                <EmojiText text="Sua jornada financeira romântica 💕" />
               </p>
             </motion.div>
 
@@ -182,7 +228,7 @@ export default function AuthPage() {
                     <Input
                       {...loginForm.register("username")}
                       placeholder="Usuário"
-                      className="pl-12 h-14 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-username"
                     />
                     {loginForm.formState.errors.username && (
@@ -199,7 +245,7 @@ export default function AuthPage() {
                       {...loginForm.register("password")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Senha"
-                      className="pl-12 pr-12 h-14 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 pr-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-password"
                     />
                     <button
@@ -217,6 +263,69 @@ export default function AuthPage() {
                     )}
                   </div>
 
+                  {/* Lembrar de mim / Esqueci a senha */}
+                  <div className="flex items-center justify-between text-sm">
+                    <label className="flex items-center gap-2 text-white/80 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="w-4 h-4 accent-pink-500"
+                        data-testid="checkbox-remember-me"
+                      />
+                      Lembrar de mim
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowForgot((v) => !v)}
+                      className="text-sky-300 hover:text-sky-200 font-medium transition-colors"
+                      data-testid="button-forgot-password"
+                    >
+                      Esqueci a senha
+                    </button>
+                  </div>
+                  {showForgot && (
+                    <div className="rounded-2xl bg-white/10 border border-white/20 p-3 space-y-3">
+                      {emailConfigured === false ? (
+                        <p className="text-xs text-white/85 leading-relaxed">
+                          A recuperação de senha por e-mail não está configurada no servidor do
+                          Lovebank — nenhum e-mail foi enviado. Cadastre o seu e-mail no perfil
+                          (Configurações &gt; Perfil do Casal) e peça para configurar o envio, ou
+                          troque a senha depois de entrar em outro aparelho logado.
+                        </p>
+                      ) : forgotSent ? (
+                        <p className="text-xs text-white/85 leading-relaxed">
+                          Se o usuário existir e houver um e-mail cadastrado no perfil, enviamos
+                          um link de recuperação válido por 1 hora. Confira a caixa de entrada
+                          (e o spam).
+                        </p>
+                      ) : (
+                        <>
+                          <p className="text-xs text-white/85 leading-relaxed">
+                            Digite o seu usuário: o link de recuperação vai para o e-mail
+                            cadastrado no seu perfil (válido por 1 hora).
+                          </p>
+                          <Input
+                            value={forgotUsername}
+                            onChange={(e) => setForgotUsername(e.target.value)}
+                            placeholder="Seu usuário"
+                            className="h-11 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-xl"
+                            data-testid="input-forgot-username"
+                          />
+                          <Button
+                            type="button"
+                            onClick={onForgotPassword}
+                            disabled={isSendingForgot}
+                            className="w-full h-11 bg-white/20 hover:bg-white/30 text-white rounded-xl"
+                            data-testid="button-send-reset-link"
+                          >
+                            {isSendingForgot ? "Enviando…" : "Enviar link de recuperação"}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+
                   {/* Login Button */}
                   <motion.div
                     whileHover={{ scale: 1.02 }}
@@ -225,7 +334,7 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-black/10 hover:border-black/20"
+                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20"
                       data-testid="button-submit-login"
                     >
                       {isLoading ? (
@@ -267,7 +376,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("name")}
                       placeholder="Nome completo"
-                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-name"
                     />
                     {registerForm.formState.errors.name && (
@@ -283,7 +392,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("partnerName")}
                       placeholder="Nome do parceiro(a) (opcional)"
-                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-partner-name"
                     />
                   </div>
@@ -294,7 +403,7 @@ export default function AuthPage() {
                     <Input
                       {...registerForm.register("username")}
                       placeholder="Escolha um usuário"
-                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-register-username"
                     />
                     {registerForm.formState.errors.username && (
@@ -311,7 +420,7 @@ export default function AuthPage() {
                       {...registerForm.register("password")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Crie uma senha"
-                      className="pl-12 pr-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-register-password"
                     />
                     <button
@@ -336,7 +445,7 @@ export default function AuthPage() {
                       {...registerForm.register("confirmPassword")}
                       type={showPassword ? "text" : "password"}
                       placeholder="Confirme sua senha"
-                      className="pl-12 h-12 bg-white/20 border-black/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/30 focus:border-black/30 transition-all duration-300 shadow-inner"
+                      className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-white/60 rounded-2xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all duration-300 shadow-inner"
                       data-testid="input-confirm-password"
                     />
                     {registerForm.formState.errors.confirmPassword && (
@@ -355,7 +464,7 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-black/10 hover:border-black/20"
+                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20"
                       data-testid="button-submit-register"
                     >
                       {isLoading ? (

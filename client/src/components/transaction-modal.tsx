@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api } from "@/lib/api";
+import { api, getCurrentUser } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,10 @@ import {
 } from "@/components/ui/select";
 
 const transactionSchema = z.object({
-  amount: z.string().min(1, "Valor é obrigatório"),
+  amount: z
+    .string()
+    .min(1, "Valor é obrigatório")
+    .refine((v) => !isNaN(parseFloat(v)) && parseFloat(v) > 0, "Valor deve ser maior que zero"),
   description: z.string().min(1, "Descrição é obrigatória"),
   category: z.enum(["alimentacao", "transporte", "moradia", "entretenimento", "saude", "trabalho", "outros"]),
   person: z.string().min(1, "Selecione a pessoa responsável"),
@@ -35,6 +38,11 @@ export default function TransactionModal({ isOpen, onClose, type }: TransactionM
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedPerson, setSelectedPerson] = useState("");
+  // Responsáveis reais: o usuário logado e o parceiro cadastrado (se houver)
+  const currentUser = getCurrentUser();
+  const people = [currentUser?.name, currentUser?.partnerName].filter(
+    (n): n is string => !!n,
+  );
 
   const form = useForm<TransactionForm>({
     resolver: zodResolver(transactionSchema),
@@ -48,13 +56,23 @@ export default function TransactionModal({ isOpen, onClose, type }: TransactionM
 
   const createTransactionMutation = useMutation({
     mutationFn: api.createTransaction,
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/financial-summary"] });
-      toast({
-        title: "Transação adicionada",
-        description: "A transação foi registrada com sucesso.",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/expense-approvals"] });
+      if ("approvalRequired" in result && result.approvalRequired) {
+        // Gasto acima do limite: não criou a transação — virou pedido
+        // de aprovação para o parceiro decidir.
+        toast({
+          title: "Enviado para aprovação",
+          description: result.message ?? "O parceiro precisa aprovar este gasto.",
+        });
+      } else {
+        toast({
+          title: "Transação adicionada",
+          description: "A transação foi registrada com sucesso.",
+        });
+      }
       onClose();
       form.reset();
       setSelectedPerson("");
@@ -73,9 +91,10 @@ export default function TransactionModal({ isOpen, onClose, type }: TransactionM
       amount: data.amount,
       description: data.description,
       category: data.category,
-      type: type === "transfer" ? "expense" : type,
+      // "transfer" já existe no enum do banco — não converter para "expense"
+      type,
       person: data.person,
-      userId: "28189618-4d20-44d1-8065-40f1664e6cc0", // ID do usuário de teste - em produção viria da autenticação
+      userId: currentUser?.id ?? "",
     });
   };
 
@@ -191,34 +210,29 @@ export default function TransactionModal({ isOpen, onClose, type }: TransactionM
             <div>
               <Label>Responsável</Label>
               <div className="grid grid-cols-2 gap-3 mt-2">
-                <button 
-                  type="button" 
-                  className={`p-3 border border-input rounded-lg hover:bg-accent transition-colors text-center ${
-                    selectedPerson === 'João' ? 'bg-accent' : ''
-                  }`}
-                  onClick={() => {
-                    setSelectedPerson('João');
-                    form.setValue("person", "João");
-                  }}
-                  data-testid="button-select-joao"
-                >
-                  <i className="fas fa-user-tie text-lg mb-1 block"></i>
-                  <span className="text-sm">João</span>
-                </button>
-                <button 
-                  type="button" 
-                  className={`p-3 border border-input rounded-lg hover:bg-accent transition-colors text-center ${
-                    selectedPerson === 'Maria' ? 'bg-accent' : ''
-                  }`}
-                  onClick={() => {
-                    setSelectedPerson('Maria');
-                    form.setValue("person", "Maria");
-                  }}
-                  data-testid="button-select-maria"
-                >
-                  <i className="fas fa-user text-lg mb-1 block"></i>
-                  <span className="text-sm">Maria</span>
-                </button>
+                {people.length > 0 ? (
+                  people.map((person) => (
+                    <button
+                      type="button"
+                      key={person}
+                      className={`p-3 border border-input rounded-lg hover:bg-accent transition-colors text-center ${
+                        selectedPerson === person ? 'bg-accent' : ''
+                      }`}
+                      onClick={() => {
+                        setSelectedPerson(person);
+                        form.setValue("person", person);
+                      }}
+                      data-testid={`button-select-${person}`}
+                    >
+                      <i className="fas fa-user text-lg mb-1 block"></i>
+                      <span className="text-sm">{person}</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground col-span-2">
+                    Faça login para registrar quem é o responsável.
+                  </p>
+                )}
               </div>
               {form.formState.errors.person && (
                 <p className="text-sm text-destructive mt-1">

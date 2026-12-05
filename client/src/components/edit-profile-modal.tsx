@@ -14,6 +14,7 @@ interface EditProfileModalProps {
     person2Name: string;
     relationshipStart: string;
     bio: string;
+    coupleName?: string;
   };
   onSave: (data: any) => void;
 }
@@ -28,7 +29,8 @@ export default function EditProfileModal({
     person1Name: profileData?.person1Name || '',
     person2Name: profileData?.person2Name || '',
     relationshipStart: profileData?.relationshipStart || '',
-    bio: profileData?.bio || ''
+    bio: profileData?.bio || '',
+    coupleName: profileData?.coupleName || '',
   }));
 
   // Atualizar formData quando profileData mudar
@@ -38,7 +40,8 @@ export default function EditProfileModal({
         person1Name: profileData.person1Name || '',
         person2Name: profileData.person2Name || '',
         relationshipStart: profileData.relationshipStart || '',
-        bio: profileData.bio || ''
+        bio: profileData.bio || '',
+        coupleName: profileData.coupleName || '',
       });
     }
   }, [profileData]);
@@ -65,6 +68,20 @@ export default function EditProfileModal({
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="coupleName" className="text-sm font-medium text-gray-700">
+              Nome do casal (como aparece no app)
+            </Label>
+            <Input
+              id="coupleName"
+              value={formData.coupleName}
+              onChange={(e) => handleChange('coupleName', e.target.value)}
+              className="bg-white border-gray-300"
+              placeholder="Ex.: Alex & Maria"
+              maxLength={60}
+            />
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="person1Name" className="text-sm font-medium text-gray-700">
               Nome da Pessoa 1
