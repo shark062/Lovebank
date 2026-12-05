@@ -5,7 +5,10 @@ services:
     name: lovebank
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    # --include=dev: o Render instala só dependências de produção por padrão,
+    # e o vite (devDependency) some do build. Sem isso o build falha com
+    # "vite: not found" (visto no primeiro deploy, 2026-12-05).
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm run start
     envVars:
       - key: NODE_ENV
