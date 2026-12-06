@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { saveAuthSession } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import { EmojiText } from "@/lib/emoji";
+import { useAppearance } from "@/hooks/use-appearance";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Usuário deve ter pelo menos 3 caracteres"),
@@ -48,6 +49,15 @@ export default function AuthPage() {
       .catch(() => setEmailConfigured(false));
   }, []);
   const { toast } = useToast();
+  // A tela de login segue o tema do usuário (o último usado neste
+  // aparelho, guardado no aparelho; depois de logar, o do servidor).
+  // Antes o fundo era sempre azul-marinho fixo, com botão e logo sempre
+  // rosa/roxo — o tema escolhido não aparecia aqui. No modo claro o
+  // fundo do tema pode ser claro demais para o texto branco, então usa
+  // o gradiente principal do tema (sempre vivo, com contraste).
+  const { mode } = useAppearance();
+  const loginBackground =
+    mode === "dark" ? "var(--gradient-background)" : "var(--gradient-primary)";
 
   const onForgotPassword = async () => {
     if (!forgotUsername.trim()) {
@@ -164,14 +174,11 @@ export default function AuthPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center relative overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(1000px 500px at 50% -10%, rgba(37, 99, 235, 0.55) 0%, transparent 60%), radial-gradient(800px 500px at 90% 110%, rgba(14, 165, 233, 0.35) 0%, transparent 55%), linear-gradient(180deg, #0b1e3a 0%, #071224 55%, #040a18 100%)",
-      }}
+      style={{ background: loginBackground }}
     >
-      {/* Brilho de fundo — azul escuro com luz, como na referência */}
-      <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-blue-500/25 blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-[-15%] right-[-5%] w-[400px] h-[300px] rounded-full bg-cyan-400/15 blur-[90px] pointer-events-none" />
+      {/* Brilho de fundo neutro — acompanha qualquer tema */}
+      <div className="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-white/15 blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-[-15%] right-[-5%] w-[400px] h-[300px] rounded-full bg-white/10 blur-[90px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -193,7 +200,10 @@ export default function AuthPage() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
             >
-              <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30">
+              <div
+                className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30"
+                style={{ background: "var(--gradient-primary)" }}
+              >
                 <Heart className="w-10 h-10 text-white drop-shadow-sm" fill="currentColor" />
               </div>
             </motion.div>
@@ -334,7 +344,8 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20"
+                      className="w-full h-14 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20 hover:opacity-90"
+                      style={{ background: "var(--gradient-primary)" }}
                       data-testid="button-submit-login"
                     >
                       {isLoading ? (
@@ -464,7 +475,8 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-14 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20"
+                      className="w-full h-14 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20 hover:opacity-90"
+                      style={{ background: "var(--gradient-primary)" }}
                       data-testid="button-submit-register"
                     >
                       {isLoading ? (

@@ -63,8 +63,13 @@ function AppRoutes() {
 function App() {
   return (
     <ErrorBoundary>
-      <AppearanceProvider>
-        <AuthProvider>
+      {/* AuthProvider por fora: o AppearanceProvider precisa do usuário
+          logado (reativo) para carregar a aparência dele e buscar a do
+          servidor ao logar — antes ele ficava por fora e só lia o usuário
+          na montagem, então cada navegador ficava com as cores do seu
+          próprio localStorage. */}
+      <AuthProvider>
+        <AppearanceProvider>
           <QueryClientProvider client={queryClient}>
             {/* Sem cor de fundo aqui: o fundo escolhido pelo usuário
                 (tema/fundo, em body via --gradient-background) vale para
@@ -74,8 +79,8 @@ function App() {
               <Toaster />
             </div>
           </QueryClientProvider>
-        </AuthProvider>
-      </AppearanceProvider>
+        </AppearanceProvider>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }

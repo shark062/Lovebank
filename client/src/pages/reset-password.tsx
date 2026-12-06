@@ -4,12 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { useAppearance } from "@/hooks/use-appearance";
 
 // Página pública aberta pelo link do e-mail de recuperação:
 // /reset-password?token=... — o token nunca aparece em log nem é
 // mostrado em outro lugar; ele só é enviado de volta ao servidor.
 export default function ResetPasswordPage() {
   const { toast } = useToast();
+  // Mesma regra da tela de login: segue o tema do usuário (último usado
+  // neste aparelho); no modo claro usa o gradiente principal do tema,
+  // que sempre tem contraste com o texto branco.
+  const { mode } = useAppearance();
+  const pageBackground =
+    mode === "dark" ? "var(--gradient-background)" : "var(--gradient-primary)";
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token") ?? "";
   const [newPassword, setNewPassword] = useState("");
@@ -44,15 +51,15 @@ export default function ResetPasswordPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center relative overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(1000px 500px at 50% -10%, rgba(37, 99, 235, 0.55) 0%, transparent 60%), radial-gradient(800px 500px at 90% 110%, rgba(14, 165, 233, 0.35) 0%, transparent 55%), linear-gradient(180deg, #0b1e3a 0%, #071224 55%, #040a18 100%)",
-      }}
+      style={{ background: pageBackground }}
     >
       <div className="w-full max-w-sm mx-4 relative z-10">
         <div className="bg-white/10 backdrop-blur-xl border border-white/25 rounded-[2rem] p-8 shadow-2xl">
           <div className="flex justify-center mb-6">
-            <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30">
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30"
+              style={{ background: "var(--gradient-primary)" }}
+            >
               <Heart className="w-10 h-10 text-white" fill="currentColor" />
             </div>
           </div>
@@ -69,7 +76,8 @@ export default function ResetPasswordPage() {
                 Senha redefinida com sucesso! Todas as outras sessões foram encerradas.
               </p>
               <Button
-                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-2xl"
+                className="w-full h-12 text-white rounded-2xl hover:opacity-90"
+                style={{ background: "var(--gradient-primary)" }}
                 onClick={() => (window.location.href = "/auth")}
               >
                 Ir para o login
@@ -103,7 +111,8 @@ export default function ResetPasswordPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-2xl"
+                className="w-full h-12 text-white rounded-2xl hover:opacity-90"
+                style={{ background: "var(--gradient-primary)" }}
                 data-testid="button-reset-password"
               >
                 {isLoading ? "Redefinindo…" : "Redefinir senha"}

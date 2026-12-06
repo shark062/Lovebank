@@ -340,8 +340,14 @@ export const DEFAULT_APPEARANCE: AppearancePrefs = {
   coupleName: "",
 };
 
+/** Chave do aparelho: o último tema usado neste aparelho/navegador.
+ * Sem usuário logado (tela de login), a aparência vem daqui — assim o
+ * login mostra o tema que o usuário já escolheu, em vez do padrão. */
+export const DEVICE_APPEARANCE_KEY = "lovebank:appearance:device";
+export const DEVICE_BG_PHOTO_KEY = "lovebank:appearance:device:bg-photo";
+
 export function appearanceKey(userId: string | undefined | null): string {
-  return userId ? `lovebank:appearance:${userId}` : "lovebank:appearance:anon";
+  return userId ? `lovebank:appearance:${userId}` : DEVICE_APPEARANCE_KEY;
 }
 
 /** Valida e normaliza a aparência que veio do servidor. Null se inválida. */
@@ -383,7 +389,7 @@ export function isDefaultAppearance(prefs: AppearancePrefs): boolean {
 }
 
 export function backgroundPhotoKey(userId: string | undefined | null): string {
-  return userId ? `lovebank:appearance:${userId}:bg-photo` : "lovebank:appearance:anon:bg-photo";
+  return userId ? `lovebank:appearance:${userId}:bg-photo` : DEVICE_BG_PHOTO_KEY;
 }
 
 export function loadAppearance(userId: string | undefined | null, userTheme?: string | null): AppearancePrefs {

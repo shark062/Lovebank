@@ -3,6 +3,8 @@ import {
   BACKGROUNDS,
   COUPLE_UPDATED_EVENT,
   DEFAULT_APPEARANCE,
+  DEVICE_APPEARANCE_KEY,
+  DEVICE_BG_PHOTO_KEY,
   FONTS,
   FONT_SIZES,
   THEMES,
@@ -25,7 +27,8 @@ import {
   type ModeId,
   type ThemeId,
 } from "@/lib/appearance";
-import { api, getCurrentUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useAuth } from "@/hooks/use-auth";
 
 export type { AppearancePrefs, BackgroundId, FontId, FontSizeId, ModeId, ThemeId };
 export { BACKGROUNDS, FONTS, FONT_SIZES, THEMES };
@@ -100,10 +103,16 @@ function applyToRoot(prefs: AppearancePrefs, customPhoto: string | null): void {
 }
 
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
-  const currentUser = getCurrentUser();
-  const userId = currentUser?.id;
+  // O usuário vem do AuthProvider (reativo): quando ele loga/desloga, o
+  // userId muda e a aparência daquele usuário é carregada + buscada do
+  // servidor. Antes o usuário era lido uma vez na montagem (o provedor
+  // ficava acima do AuthProvider), então um login sem recarregar a página
+  // não buscava a aparência do servidor e cada navegador ficava com as
+  // cores do seu próprio localStorage.
+  const { user } = useAuth();
+  const userId = user?.id;
   const [prefs, setPrefs] = useState<AppearancePrefs>(() =>
-    loadAppearance(userId, currentUser?.theme),
+    loadAppearance(userId, user?.theme),
   );
   const [customPhoto, setCustomPhotoState] = useState<string | null>(() => {
     try {
@@ -165,6 +174,27 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     }
   }, [applyServerAppearance]);
 
+  // Quando o usuário logado muda (login/logout/troca de conta): carrega
+  // a aparência salva daquele usuário — ou a do aparelho, ao deslogar
+  // (a tela de login mostra o último tema usado neste aparelho).
+  // A busca no servidor (efeito abaixo) aplica a versão do servidor
+  // por cima, sem piscar o padrão.
+  const prevUserIdRef = useRef<string | undefined>(userId);
+  const refreshCouple = useCallback(() => {
+    setCoupleNames(getCoupleNames());
+  }, []);
+  useEffect(() => {
+    if (prevUserIdRef.current === userId) return;
+    prevUserIdRef.current = userId;
+    setPrefs(loadAppearance(userId, user?.theme));
+    try {
+      setCustomPhotoState(localStorage.getItem(backgroundPhotoKey(userId)));
+    } catch {
+      setCustomPhotoState(null);
+    }
+    refreshCouple();
+  }, [userId, user?.theme, refreshCouple]);
+
   // Ao logar: carrega a aparência do servidor (por cima do localStorage,
   // que entra primeiro para não piscar a tela com o padrão).
   useEffect(() => {
@@ -186,10 +216,6 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     };
   }, [userId, fetchServerAppearance]);
 
-  const refreshCouple = useCallback(() => {
-    setCoupleNames(getCoupleNames());
-  }, []);
-
   // Quando o perfil/nome do casal muda em outra tela, atualiza a exibição.
   useEffect(() => {
     window.addEventListener(COUPLE_UPDATED_EVENT, refreshCouple);
@@ -202,6 +228,9 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     applyToRoot(prefs, customPhoto);
     try {
       localStorage.setItem(appearanceKey(userId), JSON.stringify(prefs));
+      // Espelho no aparelho: a tela de login (sem usuário logado) mostra
+      // o último tema usado neste aparelho, em vez de voltar ao padrão.
+      localStorage.setItem(DEVICE_APPEARANCE_KEY, JSON.stringify(prefs));
     } catch {
       // localStorage cheio/indisponível: a aparência continua valendo na sessão
     }
@@ -261,6 +290,8 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     (dataUrl: string) => {
       try {
         localStorage.setItem(backgroundPhotoKey(userId), dataUrl);
+        // Espelho no aparelho: a tela de login mostra a mesma foto.
+        localStorage.setItem(DEVICE_BG_PHOTO_KEY, dataUrl);
       } catch {
         // Foto grande demais para o localStorage: aplica só na sessão.
       }
@@ -273,6 +304,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   const clearCustomPhoto = useCallback(() => {
     try {
       localStorage.removeItem(backgroundPhotoKey(userId));
+      localStorage.removeItem(DEVICE_BG_PHOTO_KEY);
     } catch {
       // ignora
     }
