@@ -43,19 +43,21 @@ jobs:
 
       - name: Generate release keystore and sign APK
         run: |
-          STORE_PASS=$(openssl rand -hex 16)
-          KEY_PASS=$(openssl rand -hex 16)
-          echo "storePassword=$STORE_PASS" > keystore-passwords.txt
-          echo "keyPassword=$KEY_PASS" >> keystore-passwords.txt
+          # PKCS12 (padrão do keytool no JDK 17) NÃO aceita senha da chave
+          # diferente da senha do keystore — o keytool ignora o -keypass e
+          # o apksigner falha com "Wrong password?". Uma senha só para os dois.
+          PASS=$(openssl rand -hex 16)
+          echo "storePassword=$PASS" > keystore-passwords.txt
+          echo "keyPassword=$PASS" >> keystore-passwords.txt
           echo "keystore=android-release.keystore" >> keystore-passwords.txt
           echo "alias=android" >> keystore-passwords.txt
           keytool -genkeypair -keystore android-release.keystore -alias android \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+            -storepass "$PASS" -keypass "$PASS" \
             -dname "CN=Lovebank, O=Lovebank, C=BR"
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" sign \
             --ks android-release.keystore --ks-key-alias android \
-            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" \
+            --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
             --out app-release-signed.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs app-release-signed.apk
