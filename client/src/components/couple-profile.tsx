@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import EditProfileModal from "./edit-profile-modal";
 import { getCurrentUser, api, saveLocalUser } from "@/lib/api";
+import { apiRequest } from "@/lib/queryClient";
 import { useAppearance } from "@/hooks/use-appearance";
+import { useProfilePhoto } from "@/lib/profile-photo";
 import { notifyCoupleUpdated } from "@/lib/appearance";
 
 type CoupleData = {
@@ -36,6 +38,23 @@ function loadCoupleData(userId: string | undefined, userName: string, partnerNam
 export default function CoupleProfile() {
   const currentUser = getCurrentUser();
   const { coupleName, setCoupleName, coupleDisplayName } = useAppearance();
+  const { photo: myPhoto } = useProfilePhoto();
+  // Foto do parceiro(a): vem do casal no servidor (/api/couples/me).
+  const [partnerPhoto, setPartnerPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("GET", "/api/couples/me")
+      .then((res) => res.json())
+      .then((couple) => {
+        if (cancelled || !couple?.members) return;
+        const other = couple.members.find((m: { id: string }) => m.id !== currentUser?.id);
+        if (other?.profilePhoto) setPartnerPhoto(other.profilePhoto);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.id]);
   const [coupleData, setCoupleData] = useState<CoupleData>(() =>
     loadCoupleData(currentUser?.id, currentUser?.name ?? "", currentUser?.partnerName ?? undefined),
   );
@@ -104,10 +123,23 @@ export default function CoupleProfile() {
     <Card className="mb-6 glass-card border-white/20 shadow-2xl hover-lift">
       <CardHeader className="text-center pb-2 relative">
         <div className="floating-decoration" style={{ top: '10%', right: '15%', width: '20px', height: '20px', animationDelay: '2s' }} />
-        <div className="flex items-center justify-center space-x-2 mb-2">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center logo-pulse" style={{ background: 'var(--gradient-primary)' }}>
-            <i className="fas fa-heart text-white text-xl"></i>
-          </div>
+        {/* Fotos do casal: a sua e a do parceiro(a). Sem foto, a inicial
+            do nome no gradiente do tema; sem casal, só o coração. */}
+        <div className="flex items-center justify-center mb-2">
+          {myPhoto ? (
+            <img src={myPhoto} alt={coupleData.partner1} className="w-12 h-12 rounded-full object-cover ring-2 ring-white/40" data-testid="couple-photo-me" />
+          ) : (
+            <div className="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-bold ring-2 ring-white/40" style={{ background: 'var(--gradient-primary)' }}>
+              {coupleData.partner1.trim().charAt(0).toUpperCase() || "?"}
+            </div>
+          )}
+          {partnerPhoto ? (
+            <img src={partnerPhoto} alt={coupleData.partner2} className="w-12 h-12 rounded-full object-cover ring-2 ring-white/40 -ml-3" data-testid="couple-photo-partner" />
+          ) : (
+            <div className="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-bold ring-2 ring-white/40 -ml-3" style={{ background: 'var(--gradient-secondary)' }}>
+              {coupleData.partner2.trim().charAt(0).toUpperCase() || "?"}
+            </div>
+          )}
         </div>
         <CardTitle className="text-lg text-white">
           {coupleDisplayName}

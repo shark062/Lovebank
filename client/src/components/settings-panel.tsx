@@ -13,6 +13,7 @@ import {
   type AiProviderId,
 } from "@/lib/ai";
 import { compressBackgroundPhoto, notifyCoupleUpdated } from "@/lib/appearance";
+import { useProfilePhoto } from "@/lib/profile-photo";
 import { isInstallAvailable, onInstallAvailabilityChange, promptInstall } from "@/lib/pwa";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -86,6 +87,11 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   const [weeklyReports, setWeeklyReports] = useState(
     () => loadLocal(`${userKey}:notifications`, { weekly: true }).weekly,
   );
+
+  // Foto de perfil (sua): aparece no perfil, no chat do casal e na
+  // tela de login. Salva na hora ao escolher (não espera o "Salvar").
+  const { photo: profilePhoto, isSaving: isSavingPhoto, setPhotoFile, removePhoto } = useProfilePhoto();
+  const profilePhotoInputRef = useRef<HTMLInputElement>(null);
 
   // Perfil real do usuário logado (sem dados inventados)
   const [profileData, setProfileData] = useState({
@@ -800,6 +806,58 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    {profilePhoto ? (
+                      <img src={profilePhoto} alt="Sua foto de perfil" className="w-16 h-16 rounded-full object-cover ring-2 ring-primary/30 shrink-0" data-testid="profile-photo-preview" />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full flex items-center justify-center bg-muted shrink-0">
+                        <i className="fas fa-user text-2xl text-muted-foreground"></i>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      <input
+                        ref={profilePhotoInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        data-testid="input-profile-photo"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            try {
+                              await setPhotoFile(file);
+                              toast({ title: "Foto atualizada", description: "Sua foto de perfil foi salva." });
+                            } catch {
+                              toast({ title: "Não foi possível usar essa foto", description: "Tente outra imagem.", variant: "destructive" });
+                            }
+                          }
+                          if (e.target) e.target.value = "";
+                        }}
+                      />
+                      <div className="flex gap-2">
+                        <Button type="button" variant="outline" size="sm" disabled={isSavingPhoto} onClick={() => profilePhotoInputRef.current?.click()}>
+                          {isSavingPhoto ? "Salvando…" : "Escolher foto"}
+                        </Button>
+                        {profilePhoto && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={isSavingPhoto}
+                            onClick={async () => {
+                              await removePhoto();
+                              toast({ title: "Foto removida", description: "Sua foto de perfil foi removida." });
+                            }}
+                          >
+                            Remover
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Sua foto aparece no seu perfil, no chat do casal e na tela de login.
+                      </p>
+                    </div>
+                  </div>
                   <div>
                     <Label htmlFor="partner1">Seu nome</Label>
                     <Input

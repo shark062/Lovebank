@@ -12,7 +12,7 @@ import { isGifSearchEnabled, searchGifs, type GifResult } from "@/lib/gif-search
 import { Emoji, EmojiText } from "@/lib/emoji";
 import EmojiPicker from "@/components/emoji-picker";
 
-type CoupleMember = { id: string; name: string; username: string };
+type CoupleMember = { id: string; name: string; username: string; profilePhoto?: string | null };
 type Couple = {
   id: string;
   code: string;
@@ -784,11 +784,15 @@ export default function CoupleChat() {
     <Card className="mb-6 overflow-hidden">
       {/* Header estilo WhatsApp: avatar, nome e status */}
       <div className="flex items-center gap-3 px-4 py-3 border-b bg-primary/5">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-white font-bold shrink-0">
-          {(otherMember?.name ?? coupleDisplayName).trim().charAt(0).toUpperCase() || (
-            <Emoji emoji="💕" size={20} />
-          )}
-        </div>
+        {otherMember?.profilePhoto ? (
+          <img src={otherMember.profilePhoto} alt={otherMember.name} className="w-10 h-10 rounded-full object-cover shrink-0" data-testid="chat-partner-photo" />
+        ) : (
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-white font-bold shrink-0">
+            {(otherMember?.name ?? coupleDisplayName).trim().charAt(0).toUpperCase() || (
+              <Emoji emoji="💕" size={20} />
+            )}
+          </div>
+        )}
         <div className="flex-1 min-w-0">
           <p className="font-semibold leading-tight truncate">{otherMember?.name ?? coupleDisplayName}</p>
           <p className="text-xs text-muted-foreground leading-tight truncate">

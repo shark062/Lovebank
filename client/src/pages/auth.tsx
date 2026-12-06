@@ -11,6 +11,7 @@ import { saveAuthSession } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import { EmojiText } from "@/lib/emoji";
 import { useAppearance } from "@/hooks/use-appearance";
+import { loadDeviceProfilePhoto } from "@/lib/profile-photo";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Usuário deve ter pelo menos 3 caracteres"),
@@ -58,6 +59,10 @@ export default function AuthPage() {
   const { mode } = useAppearance();
   const loginBackground =
     mode === "dark" ? "var(--gradient-background)" : "var(--gradient-primary)";
+  // Foto de perfil do último usuário deste aparelho (sem login, não há
+  // usuário — a foto vem da cópia guardada no aparelho). Com foto, ela
+  // aparece no lugar do coração; sem foto, fica o coração de sempre.
+  const [loginPhoto] = useState<string | null>(() => loadDeviceProfilePhoto());
 
   const onForgotPassword = async () => {
     if (!forgotUsername.trim()) {
@@ -200,12 +205,21 @@ export default function AuthPage() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
             >
-              <div
-                className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30"
-                style={{ background: "var(--gradient-primary)" }}
-              >
-                <Heart className="w-10 h-10 text-white drop-shadow-sm" fill="currentColor" />
-              </div>
+              {loginPhoto ? (
+                <img
+                  src={loginPhoto}
+                  alt="Sua foto de perfil"
+                  className="w-20 h-20 rounded-full object-cover shadow-2xl border-2 border-white/30"
+                  data-testid="login-profile-photo"
+                />
+              ) : (
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30"
+                  style={{ background: "var(--gradient-primary)" }}
+                >
+                  <Heart className="w-10 h-10 text-white drop-shadow-sm" fill="currentColor" />
+                </div>
+              )}
             </motion.div>
 
             {/* Title */}

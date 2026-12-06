@@ -11,6 +11,10 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   name: text("name").notNull(),
   partnerName: text("partner_name"),
+  // Foto de perfil do usuário (data URL JPEG comprimida, ~512px).
+  // Sincroniza com o servidor para aparecer em todos os aparelhos e na
+  // tela de login; no aparelho fica também uma cópia local.
+  profilePhoto: text("profile_photo").default(""),
   theme: text("theme").default("default"),
   // Aparência pessoal, sincronizada com o servidor (antes só o tema ia
   // para o servidor; modo/fonte/tamanho/fundo ficavam só no aparelho).

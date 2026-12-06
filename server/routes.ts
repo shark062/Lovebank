@@ -472,7 +472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...couple,
         members: memberUsers
           .filter((u): u is NonNullable<typeof u> => !!u)
-          .map((u) => ({ id: u.id, name: u.name, username: u.username })),
+          .map((u) => ({ id: u.id, name: u.name, username: u.username, profilePhoto: u.profilePhoto || null })),
       });
     } catch (error) {
       console.error("Get couple error:", error);
@@ -744,6 +744,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Update profile error:", error);
       res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // Foto de perfil (coluna profile_photo em users). Data URL de imagem
+  // (JPEG/PNG/WebP comprimida no front, ~512px); vazia/null = remover.
+  // Precisa da migração 0002 aplicada no banco; sem ela o front mantém
+  // a foto só no aparelho e tenta sincronizar de novo depois.
+  app.get("/api/users/:id/photo", authenticateToken, validateUserAccess, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      res.json({ profilePhoto: user?.profilePhoto || null });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch profile photo" });
+    }
+  });
+
+  app.put("/api/users/:id/photo", authenticateToken, validateUserAccess, async (req, res) => {
+    try {
+      const userId = req.params.id;
+      if (userId !== (req as any).userId) {
+        return res.status(403).json({ message: "Acesso negado: você só pode alterar a sua própria foto" });
+      }
+      const photo = req.body?.profilePhoto;
+      if (photo !== null && photo !== "" && (typeof photo !== "string" || photo.length > 1_000_000 || !/^data:image\/(jpeg|png|webp);base64,/.test(photo))) {
+        return res.status(400).json({ message: "Foto inválida: envie uma imagem JPEG/PNG/WebP de até ~700 KB" });
+      }
+      await storage.updateUserPhoto(userId, photo || "");
+      res.json({ profilePhoto: photo || null });
+    } catch (error) {
+      console.error("Update profile photo error:", error);
+      res.status(500).json({ message: "Failed to update profile photo" });
     }
   });
 

@@ -139,6 +139,19 @@ export const api = {
     await apiRequest("PUT", `/api/users/${getCurrentUserId()}/profile`, { email });
   },
 
+  // Foto de perfil (data URL; null = sem foto). O servidor guarda na
+  // coluna profile_photo de users (migração 0002).
+  async getProfilePhoto(): Promise<string | null> {
+    const response = await apiRequest("GET", `/api/users/${getCurrentUserId()}/photo`);
+    const data = await response.json();
+    return data?.profilePhoto ?? null;
+  },
+  async updateProfilePhoto(profilePhoto: string | null): Promise<string | null> {
+    const response = await apiRequest("PUT", `/api/users/${getCurrentUserId()}/photo`, { profilePhoto });
+    const data = await response.json();
+    return data?.profilePhoto ?? null;
+  },
+
   // Senha
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     await apiRequest("POST", "/api/auth/change-password", { currentPassword, newPassword });

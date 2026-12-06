@@ -42,6 +42,9 @@ export interface IStorage {
   updateAppearance(userId: string, prefs: Partial<ServerAppearance>): Promise<ServerAppearance>;
   updateCoupleAppearance(coupleId: string, prefs: { background?: string; coupleName?: string }): Promise<void>;
 
+  // Foto de perfil (coluna profile_photo em users; data URL JPEG ~512px).
+  updateUserPhoto(userId: string, profilePhoto: string): Promise<void>;
+
   // Transaction methods
   getTransactionsByUserId(userId: string): Promise<Transaction[]>;
   createTransaction(insertTransaction: InsertTransaction): Promise<Transaction>;
@@ -305,6 +308,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(goals.id, id))
       .returning();
     return goal;
+  }
+
+  // Foto de perfil (coluna profile_photo em users).
+  async updateUserPhoto(userId: string, profilePhoto: string): Promise<void> {
+    await db.update(users).set({ profilePhoto }).where(eq(users.id, userId));
   }
 
   // User Profile implementations
