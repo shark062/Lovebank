@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -120,6 +120,17 @@ export default function TransactionModal({ isOpen, onClose, type }: TransactionM
     { value: "trabalho", label: "Trabalho" },
     { value: "outros", label: "Outros" },
   ];
+
+  // Fecha com Escape, como o painel de Configurações. Antes o modal só
+  // fechava pelo X ou tocando fora dele.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
