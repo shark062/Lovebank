@@ -25,11 +25,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.1.0" "platform-tools"
+      # O runner já traz um Android SDK instalado; o setup-android@v3
+      # está quebrado com o cmdline-tools atual (ele pede ao sdkmanager
+      # o pacote 'tools', removido dos repositórios, e falha com exit 1).
+      # Usa o SDK pré-instalado e instala só o que o projeto precisa.
+      - name: Install Android SDK packages
+        run: |
+          SDK_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$SDK_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.1.0" "platform-tools"
 
       - name: Build unsigned release APK
         run: ./gradlew assembleRelease --stacktrace
