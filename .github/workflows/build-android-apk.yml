@@ -1,0 +1,64 @@
+name: Build Android APK
+
+# Builds the Lovebank TWA (Trusted Web Activity) Android app and signs it.
+# Run manually from the Actions tab (workflow_dispatch).
+# Artifacts: signed APK + the release keystore + its passwords.
+# KEEP the keystore safe: future updates of the app must be signed with the
+# same key, or Android will refuse to install them as updates.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.1.0" "platform-tools"
+
+      - name: Build unsigned release APK
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Generate release keystore and sign APK
+        run: |
+          STORE_PASS=$(openssl rand -hex 16)
+          KEY_PASS=$(openssl rand -hex 16)
+          echo "storePassword=$STORE_PASS" > keystore-passwords.txt
+          echo "keyPassword=$KEY_PASS" >> keystore-passwords.txt
+          echo "keystore=android-release.keystore" >> keystore-passwords.txt
+          echo "alias=android" >> keystore-passwords.txt
+          keytool -genkeypair -keystore android-release.keystore -alias android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+            -dname "CN=Lovebank, O=Lovebank, C=BR"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" sign \
+            --ks android-release.keystore --ks-key-alias android \
+            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" \
+            --out app-release-signed.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs app-release-signed.apk
+
+      - name: Upload APK and keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: lovebank-android-apk
+          path: |
+            android/app-release-signed.apk
+            android/android-release.keystore
+            android/keystore-passwords.txt
+          if-no-files-found: error
