@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useCoupleDisplayName } from "@/hooks/use-appearance";
@@ -22,7 +22,27 @@ interface HeaderProps {
 
 export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTransfer, onNavigate }: HeaderProps) {
   const [balanceVisible, setBalanceVisible] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const coupleDisplayName = useCoupleDisplayName();
+
+  // Fecha o menu no toque/click fora dele, já no pointerdown. O Radix
+  // (modal) só fecha o menu no `click` após o pointerdown quando o toque
+  // é de dedo — e um toque que o navegador interpreta como rolagem não
+  // gera `click`, então o menu ficava aberto travando a tela inteira
+  // (body com pointer-events:none). Fechar no pointerdown resolve isso.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDownOutside = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (menuTriggerRef.current?.contains(target)) return;
+      if ((target as HTMLElement).closest?.('[role="menu"]')) return;
+      setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDownOutside, true);
+    return () => document.removeEventListener("pointerdown", onPointerDownOutside, true);
+  }, [menuOpen]);
 
   const { data: summary } = useQuery({
     queryKey: ["/api/financial-summary"],
@@ -62,10 +82,11 @@ export default function Header({ onOpenSettings, onAddIncome, onAddExpense, onTr
               </p>
             </div>
           </div>
-          <DropdownMenu>
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
-              <button 
-                className="p-3 rounded-full glass-card hover-lift transition-colors" 
+              <button
+                ref={menuTriggerRef}
+                className="p-3 rounded-full glass-card hover-lift transition-colors"
                 data-testid="button-menu"
               >
                 <i className="fas fa-bars text-lg"></i>

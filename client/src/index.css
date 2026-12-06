@@ -223,6 +223,26 @@ html.has-custom-bg.light .app-container {
   background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), var(--app-bg-image);
 }
 
+/* Modo escuro (padrão): cartões e popovers escuros para o texto branco
+   do app ficar legível. Sem isso, --card ficava branco (valor do :root)
+   com texto branco herdado do body e o conteúdo sumia — era o caso do
+   painel de Configurações, cujo título e botão de fechar ficavam
+   invisíveis, e dos cartões de Metas e Visão Mensal. */
+html.dark {
+  --background: 222 47% 8%;
+  --foreground: 0 0% 100%;
+  --card: 222 47% 11%;
+  --card-foreground: 0 0% 100%;
+  --popover: 222 47% 11%;
+  --popover-foreground: 0 0% 100%;
+  --muted: 222 47% 16%;
+  --muted-foreground: 0 0% 78%;
+  --accent: 222 47% 16%;
+  --accent-foreground: 0 0% 100%;
+  --border: 222 30% 28%;
+  --input: 222 30% 28%;
+}
+
 /* Modo claro (White): o app foi desenhado sobre gradiente escuro com texto
    branco, então o modo claro precisa inverter cartões e textos. O modo
    escuro (padrão) mantém o visual atual. */

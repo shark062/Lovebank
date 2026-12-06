@@ -72,8 +72,8 @@ export default function Goals() {
       
       <div className="space-y-4">
         {goals.length === 0 ? (
-          <div className="bg-card rounded-lg p-4 shadow-lg border-2 border-black/10 text-center py-8 text-black/70" data-testid="text-no-goals">
-            <i className="fas fa-bullseye text-4xl mb-4 opacity-50 text-black/60"></i>
+          <div className="bg-card rounded-lg p-4 shadow-lg border-2 border-black/10 text-center py-8 text-muted-foreground" data-testid="text-no-goals">
+            <i className="fas fa-bullseye text-4xl mb-4 opacity-50 text-muted-foreground"></i>
             <p className="font-medium">Nenhuma meta definida</p>
             <p className="text-sm">Crie suas primeiras metas financeiras</p>
           </div>

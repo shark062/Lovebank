@@ -40,24 +40,24 @@ export default function MonthlyOverview() {
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-card rounded-lg p-4 shadow-lg border-2 border-black/10">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-black/70">Receitas</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Receitas</h3>
             <i className="fas fa-arrow-up text-green-500 drop-shadow-sm"></i>
           </div>
           <p className="text-2xl font-bold text-green-600" data-testid="text-monthly-income">
             {formatCurrency(monthlyIncome)}
           </p>
-          <p className="text-xs text-black/60 mt-1 font-medium">Últimos 30 dias</p>
+          <p className="text-xs text-muted-foreground mt-1 font-medium">Últimos 30 dias</p>
         </div>
-        
+
         <div className="bg-card rounded-lg p-4 shadow-lg border-2 border-black/10">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-medium text-black/70">Despesas</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Despesas</h3>
             <i className="fas fa-arrow-down text-destructive drop-shadow-sm"></i>
           </div>
           <p className="text-2xl font-bold text-destructive" data-testid="text-monthly-expenses">
             {formatCurrency(monthlyExpenses)}
           </p>
-          <p className="text-xs text-black/60 mt-1 font-medium">Últimos 30 dias</p>
+          <p className="text-xs text-muted-foreground mt-1 font-medium">Últimos 30 dias</p>
         </div>
       </div>
     </section>

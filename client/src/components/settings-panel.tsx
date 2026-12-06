@@ -56,6 +56,17 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
     if (isOpen) setCoupleNameInput(coupleName);
   }, [isOpen, coupleName]);
 
+  // Fecha com Escape. Antes o painel só fechava pelo X — que no modo
+  // escuro ficava invisível — e não havia como sair tocando fora dele.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
   const [isGoalsDialogOpen, setIsGoalsDialogOpen] = useState(false);
   const [isRulesDialogOpen, setIsRulesDialogOpen] = useState(false);
@@ -401,7 +412,18 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   };
 
   return (
-    <div 
+    <>
+      {/* Fundo escuro atrás do painel: tocar fora fecha. Antes não havia
+          backdrop — o painel cobria a tela e só o X (invisível no modo
+          escuro) fechava, deixando o app parecendo travado. */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40"
+          onClick={onClose}
+          data-testid="settings-backdrop"
+        />
+      )}
+    <div
       className={`fixed top-0 right-0 h-full w-80 bg-card shadow-2xl border-l border-border transition-transform duration-300 z-50 overflow-y-auto ${
         isOpen ? 'transform translate-x-0' : 'transform translate-x-full'
       }`}
@@ -1195,5 +1217,6 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
         </div>
       </div>
     </div>
+    </>
   );
 }
