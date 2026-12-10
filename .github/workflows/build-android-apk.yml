@@ -41,33 +41,37 @@ jobs:
       - name: Build unsigned release APK
         run: ./gradlew assembleRelease --stacktrace
 
-      - name: Generate release keystore and sign APK
+      # Assinatura ESTAVEL: a chave vem dos segredos do repositorio.
+      # Gerar chave nova a cada build quebra a verificacao TWA
+      # (assetlinks) e impede atualizar o app instalado. Sem segredo,
+      # o build FALHA de proposito em vez de assinar com chave nova.
+      - name: Sign APK with stable keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          # PKCS12 (padrão do keytool no JDK 17) NÃO aceita senha da chave
-          # diferente da senha do keystore — o keytool ignora o -keypass e
-          # o apksigner falha com "Wrong password?". Uma senha só para os dois.
-          PASS=$(openssl rand -hex 16)
-          echo "storePassword=$PASS" > keystore-passwords.txt
-          echo "keyPassword=$PASS" >> keystore-passwords.txt
-          echo "keystore=android-release.keystore" >> keystore-passwords.txt
-          echo "alias=android" >> keystore-passwords.txt
-          keytool -genkeypair -keystore android-release.keystore -alias android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$PASS" -keypass "$PASS" \
-            -dname "CN=Lovebank, O=Lovebank, C=BR"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Segredos ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD ausentes. Configure em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android-release.keystore
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" sign \
             --ks android-release.keystore --ks-key-alias android \
-            --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" \
             --out app-release-signed.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs app-release-signed.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --print-certs app-release-signed.apk | tee certs.txt
+          FP=$(grep -oE 'SHA-256 digest: [0-9a-f]+' certs.txt | head -1 | awk '{print $3}' | sed 's/../&:/g;s/:$//' | tr 'a-f' 'A-F')
+          echo "Fingerprint: $FP"
+          curl -sf https://lovebank.onrender.com/.well-known/assetlinks.json | grep -q "$FP" || {
+            echo "::error::Fingerprint $FP nao esta no assetlinks do site. Atualize client/public/.well-known/assetlinks.json antes de distribuir."
+            exit 1
+          }
+          echo "Assetlinks confere com a assinatura."
 
-      - name: Upload APK and keystore
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: lovebank-android-apk
-          path: |
-            android/app-release-signed.apk
-            android/android-release.keystore
-            android/keystore-passwords.txt
+          path: android/app-release-signed.apk
           if-no-files-found: error
